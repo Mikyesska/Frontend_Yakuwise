@@ -18,7 +18,7 @@ export interface CreateMenuRequest {
   id_modulo: number;
   nombre_menu: string;
   estado: boolean;
-  id_depende?: number;
+  id_depende?: number | null;
 }
 
 export interface Role {
