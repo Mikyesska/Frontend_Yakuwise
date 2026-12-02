@@ -264,10 +264,9 @@ export class MenuModalComponent implements OnInit {
       estado: this.isActive()
     };
 
-    if (this.menuModel().nivel === 1){apiRequest.id_depende = 0;}
-    if (this.menuModel().nivel === 2 && this.menuModel().id_depende !== 0) {
-      apiRequest.id_depende = this.menuModel().id_depende;
-    } 
+    // Django espera null (no 0) cuando el menú no tiene padre
+    const idDepende = this.menuModel().id_depende;
+    apiRequest.id_depende = Number(this.menuModel().nivel) === 2 && idDepende ? idDepende : null;
 
     this.saveMenu(apiRequest);
   }
