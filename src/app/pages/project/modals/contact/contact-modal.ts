@@ -14,7 +14,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatInputModule } from '@angular/material/input';
 import { ClienteService } from '../../../../shared/services/cliente.service';
 import { CustomerData } from '../../../../shared/interfaces/cliente-interface';
-import { ContactService } from '../../../../shared/services/contact-service';
+import { ContactService } from '../../../../shared/services/contact.service';
 import { AlertService } from '../../../../shared';
 import { AppHttpError } from '../../../../shared/interfaces/error-interface';
 import { LetrasDirective } from '../../../../shared/directives/letras-directive';

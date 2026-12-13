@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { CustomerData, CustomerResponse, CustomersListResponse } from '../../../shared/interfaces/cliente-interface';
-import { CustomerModal } from '../modals/customer-modal/customer-modal-component';
+import { CustomerModal } from '../modals/customer/customer-modal-component';
 import { MatButtonModule } from '@angular/material/button';
 import { ButtonComponent } from '../../../shared/components/button/button-component/button-component';
 import { MatFormFieldModule } from '@angular/material/form-field';

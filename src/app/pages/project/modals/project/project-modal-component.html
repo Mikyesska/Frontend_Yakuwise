@@ -1,0 +1,70 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar proyecto' : 'Agregar proyecto' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <form (submit)="onSave($event)">
+        <div class="form-projects">
+            <div class="form-input-container">
+                <label for="proyecto" class="label-input-container required-field">Proyecto:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="proyecto" class="text-mayusc" [formField]="projectForm.nombre_proyecto"
+                        [errorStateMatcher]="nombreProyectoError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_proyecto')"
+                        placeholder="Ej. Planta de Tratamiento - Buena Ventura" soloLetras>
+                </mat-form-field>
+                @if (nombreProyectoError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of nombreProyectoError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="clientSelect" class="label-input-container required-field">Cliente:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="clientSelect" [formField]="projectForm.id_cliente">
+                        <mat-option [value]="0" selected>Seleccione una opción</mat-option>
+                        @for (c of customers(); track c.id) {
+                            <mat-option [value]="c.id">{{ c.nombre_cliente }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                @if (projectForm.id_cliente().invalid() && projectForm.id_cliente().touched()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of projectForm.id_cliente().errors(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="estado" class="label-input-container required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="isActive()" (change)="isActive.set($event.checked)" subscriptSizing="dynamic">
+                    <p class="txt-switch">
+                        El menú está <span class="state-text">&nbsp;{{statusText().toLowerCase()}}.</span>
+                    </p>
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <mat-dialog-actions align="end">
+            <button mat-button type="button" mat-dialog-close>Cancelar</button>
+            <button mat-button color="primary" type="submit" [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>

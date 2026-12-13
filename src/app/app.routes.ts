@@ -12,6 +12,7 @@ import { UpdatePasswordComponent } from './features/auth/pages/update-password/u
 import { authGuard } from './core/guards/auth.guard';
 import { ClienteComponent } from './pages/project/cliente/cliente-component';
 import { ContactoComponent } from './pages/project/contacto/contacto-component';
+import { ProyectoComponent } from './pages/project/proyecto/proyecto-component';
 
 export const routes: Routes = [
   {
@@ -74,10 +75,10 @@ export const routes: Routes = [
         path:'contactos',
         component:ContactoComponent
       },
-      // {
-      //   path:'modulos',
-      //   component:ModuloComponent
-      // },
+      {
+        path:'proyectos',
+        component:ProyectoComponent
+      },
       // {
       //   path:'menus',
       //   component:MenuComponent

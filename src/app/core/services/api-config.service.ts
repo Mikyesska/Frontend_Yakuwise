@@ -49,9 +49,11 @@ export class ApiConfigService {
 
   // Endpoint específico para contactos
   readonly contactosEndpoint = signal(`${this.baseUrl()}/api/contactos/`);
+  
+  // Endpoint específico para proyectos
+  readonly proyectosEndpoint = signal(`${this.baseUrl()}/api/proyectos/`);
 
-  constructor() {}
-
+  
   // Método para obtener la URL base
   getBaseUrl(): string {
     return this.baseUrl();
