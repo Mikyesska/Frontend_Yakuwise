@@ -19,6 +19,7 @@ export interface ProyectoResponse {
     nombre_proyecto: string;
     estado: boolean;
     id_cliente: number;
+    nombre_cliente: string;
     fecha_creacion: string;
     fecha_modificacion: string;
 }

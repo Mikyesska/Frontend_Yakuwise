@@ -15,7 +15,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { ButtonComponent } from '../../../shared/components/button/button-component/button-component';
 import { GetProyectosParams, ProyectoData, ProyectoResponse, ProyectosListResponse } from '../../../shared/interfaces/proyectos-interface';
 import { ProyectosService } from '../../../shared/services/proyectos.service';
-import { ClienteService } from '../../../shared/services/cliente.service';
 import { AlertService } from '../../../shared/services/alert.service';
 import { ProjectModalComponent } from '../modals/project/project-modal-component';
 
@@ -29,7 +28,6 @@ import { ProjectModalComponent } from '../modals/project/project-modal-component
 export class ProyectoComponent {
   private readonly dialog = inject(MatDialog);
   private readonly proyectosService = inject(ProyectosService);
-  private readonly clienteService = inject(ClienteService);
   private readonly alertService = inject(AlertService);
   private readonly DEFAULT_PAGE_SIZE = 5;
   private readonly DEFAULT_ORDERING = 'id_proyecto';
@@ -41,12 +39,11 @@ export class ProyectoComponent {
   readonly searchTerm = signal<string>('');
   readonly pageIndex = signal<number>(1);
   readonly totalProjects = signal<number>(0);
-  private readonly clientesMap = signal<Map<number, string>>(new Map());
 
   readonly displayedColumns: string[] = ['id_proyecto', 'nombre_proyecto', 'nombre_cliente', 'fecha_creacion', 'estado', 'accion'];
 
   constructor() {
-    this.loadClientes();
+    this.loadProjects();
   }
 
   onSearchChange(value: string): void {
@@ -76,25 +73,6 @@ export class ProyectoComponent {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result) {
-        this.loadProjects();
-      }
-    });
-  }
-
-  private loadClientes(): void {
-    this.clienteService.getCustomers({ page_size: 100 }).subscribe({
-      next: (response) => {
-        const map = new Map<number, string>();
-        response.results.forEach(cliente => {
-          if (cliente.id_cliente !== undefined) {
-            map.set(cliente.id_cliente, cliente.nombre_cliente);
-          }
-        });
-        this.clientesMap.set(map);
-        this.loadProjects();
-      },
-      error: (error) => {
-        console.error('Error al cargar clientes:', error);
         this.loadProjects();
       }
     });
@@ -140,14 +118,12 @@ export class ProyectoComponent {
   }
 
   private mapFromApiResponse(apiResponse: ProyectoResponse): ProyectoData {
-    const id_cliente = apiResponse.id_cliente;
-
     return {
       id_proyecto: apiResponse.id_proyecto,
       nombre_proyecto: apiResponse.nombre_proyecto,
       estado: apiResponse.estado,
-      id_cliente: id_cliente,
-      nombre_cliente: this.clientesMap().get(id_cliente) || 'Cliente ID: ' + id_cliente,
+      id_cliente: apiResponse.id_cliente,
+      nombre_cliente: apiResponse.nombre_cliente,
       fecha_creacion: apiResponse.fecha_creacion,
       fecha_modificacion: apiResponse.fecha_modificacion
     };

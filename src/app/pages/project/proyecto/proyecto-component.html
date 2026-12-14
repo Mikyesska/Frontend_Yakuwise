@@ -48,7 +48,7 @@
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="nombre_cliente">
-                    <th mat-header-cell *matHeaderCellDef>Cliente</th>
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header="id_cliente__nombre_cliente">Cliente</th>
                     <td mat-cell *matCellDef="let element">
                         {{element.nombre_cliente}}
                     </td>
