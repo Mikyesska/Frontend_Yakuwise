@@ -1,48 +1,44 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { ApiConfigService } from "../../core/services/api-config.service";
 import { Observable } from 'rxjs';
+import { ApiConfigService } from '../../core/services/api-config.service';
 import { CreateProyectoRequest, GetProyectosParams, ProyectoResponse, ProyectosListResponse } from '../interfaces/proyectos-interface';
 
 @Injectable({
   providedIn: 'root',
 })
 
-
 export class ProyectosService {
   private readonly http = inject(HttpClient);
   private readonly apiConfig = inject(ApiConfigService);
-  
-  createProyecto(proyectoData: CreateProyectoRequest): Observable<ProyectoResponse> {
-    return this.http.post<any>(
-      this.apiConfig.proyectosEndpoint(),
-      proyectoData
-    );
-  }
 
-  getProyectos(params: GetProyectosParams = {}): Observable<ProyectosListResponse> {  
+  getProyectos(params: GetProyectosParams = {}): Observable<ProyectosListResponse> {
     let httpParams = new HttpParams();
 
-    if (params.search !== undefined && params.search !== null) {
+    if (params.search) {
       httpParams = httpParams.set('search', params.search);
     }
 
-    if (params.ordering !== undefined && params.ordering !== null) {
+    if (params.ordering) {
       httpParams = httpParams.set('ordering', params.ordering);
     }
 
-    if (params.page !== undefined && params.page !== null) {
+    if (params.page) {
       httpParams = httpParams.set('page', params.page.toString());
     }
 
-    if (params.page_size !== undefined && params.page_size !== null) {
+    if (params.page_size) {
       httpParams = httpParams.set('page_size', params.page_size.toString());
     }
-    
-    if (params.id_cliente !== undefined && params.id_cliente !== null) {
+
+    if (params.estado !== undefined) {
+      httpParams = httpParams.set('estado', params.estado.toString());
+    }
+
+    if (params.id_cliente !== undefined) {
       httpParams = httpParams.set('id_cliente', params.id_cliente.toString());
     }
-    
+
     return this.http.get<ProyectosListResponse>(
       this.apiConfig.proyectosEndpoint(),
       { params: httpParams }
@@ -52,17 +48,16 @@ export class ProyectosService {
   getProyectoById(id: number): Observable<ProyectoResponse> {
     return this.http.get<ProyectoResponse>(`${this.apiConfig.proyectosEndpoint()}${id}/`);
   }
-  
+
+  createProyecto(proyectoData: CreateProyectoRequest): Observable<ProyectoResponse> {
+    return this.http.post<ProyectoResponse>(this.apiConfig.proyectosEndpoint(), proyectoData);
+  }
+
   updateProyecto(id: number, proyectoData: Partial<CreateProyectoRequest>): Observable<ProyectoResponse> {
     return this.http.put<ProyectoResponse>(`${this.apiConfig.proyectosEndpoint()}${id}/`, proyectoData);
   }
-  
-  patchProyectoOrder(id: number, orden: number): Observable<ProyectoResponse> {
-    return this.http.patch<ProyectoResponse>(`${this.apiConfig.proyectosEndpoint()}${id}/`, { orden });
+
+  deleteProyecto(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiConfig.proyectosEndpoint()}${id}/`);
   }
-  
-  deleteProyecto(id: number): Observable<any> {
-    return this.http.delete(`${this.apiConfig.proyectosEndpoint()}${id}/`);
-  }
-  
 }
