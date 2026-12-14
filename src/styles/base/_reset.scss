@@ -671,6 +671,17 @@
         }
     }
 
+    // Estilos de modal unidades de medida
+    .custom-responsive-modal-unit {
+        width: 25rem;
+        height: auto;
+        --mat-dialog-container-max-width: min(38rem, 100vw);
+
+        @include m.respond-to(md) {
+            width: 38rem;
+        }
+    }
+
     // Estilos de modal contactos
     .custom-responsive-modal-contact {
         width: 25rem;

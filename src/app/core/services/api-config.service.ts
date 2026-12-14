@@ -59,6 +59,9 @@ export class ApiConfigService {
   // Endpoint específico para plantas
   readonly plantasEndpoint = signal(`${this.baseUrl()}/api/monitoreo/plantas/`);
 
+  // Endpoint específico para unidades de medida
+  readonly unidadesMedidaEndpoint = signal(`${this.baseUrl()}/api/monitoreo/unidades-medida/`);
+
   
   // Método para obtener la URL base
   getBaseUrl(): string {

@@ -15,6 +15,7 @@ import { ContactoComponent } from './pages/project/contacto/contacto-component';
 import { ProyectoComponent } from './pages/project/proyecto/proyecto-component';
 import { TipoPlantaComponent } from './pages/monitoring/tipo-planta/tipo-planta-component';
 import { PlantaComponent } from './pages/monitoring/planta/planta-component';
+import { UnidadMedidaComponent } from './pages/monitoring/unidad-medida/unidad-medida-component';
 
 export const routes: Routes = [
   {
@@ -88,6 +89,10 @@ export const routes: Routes = [
       {
         path:'monitoreo/plantas',
         component:PlantaComponent
+      },
+      {
+        path:'monitoreo/unidades-medida',
+        component:UnidadMedidaComponent
       },
       // {
       //   path:'menus',
