@@ -62,6 +62,9 @@ export class ApiConfigService {
   // Endpoint específico para unidades de medida
   readonly unidadesMedidaEndpoint = signal(`${this.baseUrl()}/api/monitoreo/unidades-medida/`);
 
+  // Endpoint específico para tipos de parámetro
+  readonly tiposParametroEndpoint = signal(`${this.baseUrl()}/api/monitoreo/tipos-parametro/`);
+
   
   // Método para obtener la URL base
   getBaseUrl(): string {

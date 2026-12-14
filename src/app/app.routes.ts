@@ -16,6 +16,7 @@ import { ProyectoComponent } from './pages/project/proyecto/proyecto-component';
 import { TipoPlantaComponent } from './pages/monitoring/tipo-planta/tipo-planta-component';
 import { PlantaComponent } from './pages/monitoring/planta/planta-component';
 import { UnidadMedidaComponent } from './pages/monitoring/unidad-medida/unidad-medida-component';
+import { TipoParametroComponent } from './pages/monitoring/tipo-parametro/tipo-parametro-component';
 
 export const routes: Routes = [
   {
@@ -93,6 +94,10 @@ export const routes: Routes = [
       {
         path:'monitoreo/unidades-medida',
         component:UnidadMedidaComponent
+      },
+      {
+        path:'monitoreo/tipos-parametro',
+        component:TipoParametroComponent
       },
       // {
       //   path:'menus',

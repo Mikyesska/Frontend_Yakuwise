@@ -1,0 +1,47 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar tipo de parámetro' : 'Agregar tipo de parámetro' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <form (submit)="onSave($event)">
+        <div class="form-parameter-types">
+            <div class="form-input-container">
+                <label for="tipoParametro" class="label-input-container required-field">Nombre del tipo de parámetro:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="tipoParametro" [formField]="parameterTypeForm.nombre_tipo_parametro"
+                        [errorStateMatcher]="nombreTipoParametroError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_tipo_parametro')"
+                        placeholder="Ej. Fisicoquímico" soloLetrasNumeros>
+                </mat-form-field>
+                @if (nombreTipoParametroError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of nombreTipoParametroError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="parameterTypeModel().estado" (change)="parameterTypeModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">
+                    <p class="txt-switch">
+                        El tipo de parámetro está <span class="state-text">&nbsp;{{parameterTypeModel().estado ? 'activo' : 'inactivo'}}.</span>
+                    </p>
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>
