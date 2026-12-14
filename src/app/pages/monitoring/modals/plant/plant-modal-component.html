@@ -1,0 +1,122 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar planta' : 'Agregar planta' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <form (submit)="onSave($event)">
+        <div class="form-plants">
+            <div class="form-input-container">
+                <label for="nombrePlanta" class="label-input-container required-field">Nombre de la planta:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="nombrePlanta" [formField]="plantForm.nombre_planta"
+                        [errorStateMatcher]="nombrePlantaError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_planta')"
+                        placeholder="Ej. PTAR Lima Norte" soloLetrasNumeros>
+                </mat-form-field>
+                @if (nombrePlantaError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of nombrePlantaError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="abreviatura" class="label-input-container required-field">Abreviatura:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="abreviatura" class="text-mayusc" [formField]="plantForm.abreviatura_planta"
+                        [errorStateMatcher]="abreviaturaError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'abreviatura_planta')"
+                        placeholder="Ej. PTAR-LN">
+                </mat-form-field>
+                @if (abreviaturaError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of abreviaturaError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="tipoPlantaSelect" class="label-input-container required-field">Tipo de planta:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="tipoPlantaSelect" [formField]="plantForm.tipo_planta">
+                        <mat-option [value]="0">Seleccione una opción</mat-option>
+                        @for (t of tiposPlanta(); track t.id) {
+                            <mat-option [value]="t.id">{{ t.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                @if (plantForm.tipo_planta().invalid() && plantForm.tipo_planta().touched()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of plantForm.tipo_planta().errors(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="proyectoSelect" class="label-input-container required-field">Proyecto:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="proyectoSelect" [formField]="plantForm.proyecto"
+                        (selectionChange)="errorService.limpiarCampoBackend(backendErrors, 'nombre_planta')">
+                        <mat-option [value]="0">Seleccione una opción</mat-option>
+                        @for (p of proyectos(); track p.id) {
+                            <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                @if (plantForm.proyecto().invalid() && plantForm.proyecto().touched()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of plantForm.proyecto().errors(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container full-width">
+                <label for="descripcion" class="label-input-container">Descripción:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <textarea matInput id="descripcion" rows="3" [formField]="plantForm.descripcion"
+                        placeholder="Ej. Planta de tratamiento de aguas residuales para el sector norte de Lima"></textarea>
+                </mat-form-field>
+            </div>
+            <div class="form-input-container full-width">
+                <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="plantModel().estado" (change)="plantModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">
+                    <p class="txt-switch">
+                        La planta está <span class="state-text">&nbsp;{{plantModel().estado ? 'activa' : 'inactiva'}}.</span>
+                    </p>
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>

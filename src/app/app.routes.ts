@@ -14,6 +14,7 @@ import { ClienteComponent } from './pages/project/cliente/cliente-component';
 import { ContactoComponent } from './pages/project/contacto/contacto-component';
 import { ProyectoComponent } from './pages/project/proyecto/proyecto-component';
 import { TipoPlantaComponent } from './pages/monitoring/tipo-planta/tipo-planta-component';
+import { PlantaComponent } from './pages/monitoring/planta/planta-component';
 
 export const routes: Routes = [
   {
@@ -83,6 +84,10 @@ export const routes: Routes = [
       {
         path:'monitoreo/tipos-planta',
         component:TipoPlantaComponent
+      },
+      {
+        path:'monitoreo/plantas',
+        component:PlantaComponent
       },
       // {
       //   path:'menus',
