@@ -65,6 +65,9 @@ export class ApiConfigService {
   // Endpoint específico para tipos de parámetro
   readonly tiposParametroEndpoint = signal(`${this.baseUrl()}/api/monitoreo/tipos-parametro/`);
 
+  // Endpoint específico para parámetros
+  readonly parametrosEndpoint = signal(`${this.baseUrl()}/api/monitoreo/parametros/`);
+
   
   // Método para obtener la URL base
   getBaseUrl(): string {

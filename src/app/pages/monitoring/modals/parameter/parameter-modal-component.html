@@ -1,0 +1,114 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar parámetro' : 'Agregar parámetro' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <form (submit)="onSave($event)">
+        <div class="form-parameters">
+            <div class="form-input-container">
+                <label for="nombreParametro" class="label-input-container required-field">Nombre del parámetro:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="nombreParametro" [formField]="parameterForm.nombre_parametro"
+                        [errorStateMatcher]="nombreParametroError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_parametro')"
+                        placeholder="Ej. Oxígeno Disuelto">
+                </mat-form-field>
+                @if (nombreParametroError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of nombreParametroError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="abreviatura" class="label-input-container">Abreviatura:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="abreviatura" [formField]="parameterForm.abreviatura"
+                        [errorStateMatcher]="abreviaturaError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'abreviatura')"
+                        placeholder="Ej. OD">
+                </mat-form-field>
+                @if (abreviaturaError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of abreviaturaError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="tipoParametroSelect" class="label-input-container required-field">Tipo de parámetro:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="tipoParametroSelect" [formField]="parameterForm.id_tipo_parametro">
+                        <mat-option [value]="0">Seleccione una opción</mat-option>
+                        @for (t of tiposParametro(); track t.id) {
+                            <mat-option [value]="t.id">{{ t.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                @if (parameterForm.id_tipo_parametro().invalid() && parameterForm.id_tipo_parametro().touched()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of parameterForm.id_tipo_parametro().errors(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="unidadMedidaSelect" class="label-input-container required-field">Unidad de medida:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="unidadMedidaSelect" [formField]="parameterForm.id_unidad_medida">
+                        <mat-option [value]="0">Seleccione una opción</mat-option>
+                        @for (p of unidadesMedida(); track p.id) {
+                            <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                @if (parameterForm.id_unidad_medida().invalid() && parameterForm.id_unidad_medida().touched()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of parameterForm.id_unidad_medida().errors(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container full-width">
+                <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="parameterModel().estado" (change)="parameterModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">
+                    <p class="txt-switch">
+                        El parámetro está <span class="state-text">&nbsp;{{parameterModel().estado ? 'activo' : 'inactivo'}}.</span>
+                    </p>
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>
