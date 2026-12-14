@@ -13,6 +13,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { ClienteComponent } from './pages/project/cliente/cliente-component';
 import { ContactoComponent } from './pages/project/contacto/contacto-component';
 import { ProyectoComponent } from './pages/project/proyecto/proyecto-component';
+import { TipoPlantaComponent } from './pages/monitoring/tipo-planta/tipo-planta-component';
 
 export const routes: Routes = [
   {
@@ -78,6 +79,10 @@ export const routes: Routes = [
       {
         path:'proyectos',
         component:ProyectoComponent
+      },
+      {
+        path:'monitoreo/tipos-planta',
+        component:TipoPlantaComponent
       },
       // {
       //   path:'menus',

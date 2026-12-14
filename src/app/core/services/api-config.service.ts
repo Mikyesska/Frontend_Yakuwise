@@ -53,6 +53,9 @@ export class ApiConfigService {
   // Endpoint específico para proyectos
   readonly proyectosEndpoint = signal(`${this.baseUrl()}/api/proyectos/`);
 
+  // Endpoint específico para tipos de planta
+  readonly tiposPlantaEndpoint = signal(`${this.baseUrl()}/api/monitoreo/tipos-planta/`);
+
   
   // Método para obtener la URL base
   getBaseUrl(): string {

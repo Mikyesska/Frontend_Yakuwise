@@ -649,6 +649,17 @@
         }
     }
 
+    // Estilos de modal tipos de planta
+    .custom-responsive-modal-plant-type {
+        width: 25rem;
+        height: auto;
+        --mat-dialog-container-max-width: min(38rem, 100vw);
+
+        @include m.respond-to(md) {
+            width: 38rem;
+        }
+    }
+
     // Estilos de modal contactos
     .custom-responsive-modal-contact {
         width: 25rem;
