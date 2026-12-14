@@ -8,12 +8,12 @@
     <form (submit)="onSave($event)">
         <div class="form-projects">
             <div class="form-input-container">
-                <label for="proyecto" class="label-input-container required-field">Proyecto:</label>
+                <label for="proyecto" class="label-input-container required-field">Nombre del proyecto:</label>
                 <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
                     <input matInput id="proyecto" class="text-mayusc" [formField]="projectForm.nombre_proyecto"
                         [errorStateMatcher]="nombreProyectoError.matcher"
                         (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_proyecto')"
-                        placeholder="Ej. Planta de Tratamiento - Buena Ventura" soloLetras>
+                        placeholder="Ej. Planta de Tratamiento Buena Ventura 2026" soloLetrasNumeros>
                 </mat-form-field>
                 @if (nombreProyectoError.mostrarErrores()) {
                     <mat-error class="error-list-container">
@@ -32,7 +32,7 @@
                 <label for="clientSelect" class="label-input-container required-field">Cliente:</label>
                 <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
                     <mat-select id="clientSelect" [formField]="projectForm.id_cliente">
-                        <mat-option [value]="0" selected>Seleccione una opción</mat-option>
+                        <mat-option [value]="0">Seleccione una opción</mat-option>
                         @for (c of customers(); track c.id) {
                             <mat-option [value]="c.id">{{ c.nombre_cliente }}</mat-option>
                         }
@@ -52,17 +52,17 @@
                 }
             </div>
             <div class="form-input-container">
-                <label for="estado" class="label-input-container required-field">Estado:</label>
-                <mat-slide-toggle id="estado" [checked]="isActive()" (change)="isActive.set($event.checked)" subscriptSizing="dynamic">
+                <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="projectModel().estado" (change)="projectModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">
                     <p class="txt-switch">
-                        El menú está <span class="state-text">&nbsp;{{statusText().toLowerCase()}}.</span>
+                        El proyecto está <span class="state-text">&nbsp;{{projectModel().estado ? 'activo' : 'inactivo'}}.</span>
                     </p>
                 </mat-slide-toggle>
             </div>
         </div>
         <mat-dialog-actions align="end">
-            <button mat-button type="button" mat-dialog-close>Cancelar</button>
-            <button mat-button color="primary" type="submit" [disabled]="isSaving()">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
                 {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
             </button>
         </mat-dialog-actions>

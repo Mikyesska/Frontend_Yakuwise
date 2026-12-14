@@ -1,3 +1,9 @@
-.text-mayusc{
-    text-transform: uppercase;
+.form-projects {
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+
+    .text-mayusc {
+        text-transform: uppercase;
+    }
 }
