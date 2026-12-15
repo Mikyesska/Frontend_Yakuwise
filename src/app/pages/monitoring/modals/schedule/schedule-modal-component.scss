@@ -1,0 +1,11 @@
+.form-schedules {
+    .hora-hint {
+        margin: 0.25rem 0 0;
+        font-size: 0.85rem;
+        color: hsl(208, 7%, 45%);
+    }
+
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+}

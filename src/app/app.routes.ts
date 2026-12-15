@@ -19,6 +19,7 @@ import { UnidadMedidaComponent } from './pages/monitoring/unidad-medida/unidad-m
 import { TipoParametroComponent } from './pages/monitoring/tipo-parametro/tipo-parametro-component';
 import { ParametroComponent } from './pages/monitoring/parametro/parametro-component';
 import { FrecuenciaComponent } from './pages/monitoring/frecuencia/frecuencia-component';
+import { HorarioComponent } from './pages/monitoring/horario/horario-component';
 
 export const routes: Routes = [
   {
@@ -108,6 +109,10 @@ export const routes: Routes = [
       {
         path:'monitoreo/frecuencias-monitoreo',
         component:FrecuenciaComponent
+      },
+      {
+        path:'monitoreo/horarios-monitoreo',
+        component:HorarioComponent
       },
       // {
       //   path:'menus',

@@ -71,6 +71,9 @@ export class ApiConfigService {
   // Endpoint específico para frecuencias de monitoreo
   readonly frecuenciasEndpoint = signal(`${this.baseUrl()}/api/monitoreo/frecuencias-monitoreo/`);
 
+  // Endpoint específico para horarios de monitoreo
+  readonly horariosEndpoint = signal(`${this.baseUrl()}/api/monitoreo/horarios-monitoreo/`);
+
   
   // Método para obtener la URL base
   getBaseUrl(): string {

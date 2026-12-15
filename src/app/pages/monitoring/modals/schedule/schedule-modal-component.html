@@ -1,0 +1,98 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar horario' : 'Agregar horario' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <form (submit)="onSave($event)">
+        <div class="form-schedules">
+            <div class="form-input-container">
+                <label for="nombreHorario" class="label-input-container required-field">Nombre del horario:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="nombreHorario" [formField]="scheduleForm.nombre_horario"
+                        [errorStateMatcher]="nombreHorarioError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_horario')"
+                        placeholder="Ej. Mañana" soloLetrasNumeros>
+                </mat-form-field>
+                @if (nombreHorarioError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of nombreHorarioError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="abreviatura" class="label-input-container required-field">Abreviatura:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="abreviatura" [formField]="scheduleForm.abreviatura_horario"
+                        [errorStateMatcher]="abreviaturaError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'abreviatura_horario')"
+                        placeholder="Ej. AM">
+                </mat-form-field>
+                @if (abreviaturaError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of abreviaturaError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="hora" class="label-input-container required-field">Hora:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="hora" type="time" [formField]="scheduleForm.hora"
+                        [errorStateMatcher]="horaError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'hora')">
+                </mat-form-field>
+                @if (horaLegible()) {
+                    <p class="hora-hint">Se registrará a las {{ horaLegible() }}.</p>
+                }
+                @if (horaError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of horaError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="descripcion" class="label-input-container">Descripción:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <textarea matInput id="descripcion" rows="3" [formField]="scheduleForm.descripcion_horario"
+                        placeholder="Opcional"></textarea>
+                </mat-form-field>
+            </div>
+            <div class="form-input-container">
+                <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="scheduleModel().estado" (change)="scheduleModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">
+                    <p class="txt-switch">
+                        El horario está <span class="state-text">&nbsp;{{scheduleModel().estado ? 'activo' : 'inactivo'}}.</span>
+                    </p>
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>
