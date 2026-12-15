@@ -20,6 +20,7 @@ import { TipoParametroComponent } from './pages/monitoring/tipo-parametro/tipo-p
 import { ParametroComponent } from './pages/monitoring/parametro/parametro-component';
 import { FrecuenciaComponent } from './pages/monitoring/frecuencia/frecuencia-component';
 import { HorarioComponent } from './pages/monitoring/horario/horario-component';
+import { NormaComponent } from './pages/monitoring/norma/norma-component';
 
 export const routes: Routes = [
   {
@@ -113,6 +114,10 @@ export const routes: Routes = [
       {
         path:'monitoreo/horarios-monitoreo',
         component:HorarioComponent
+      },
+      {
+        path:'monitoreo/normas',
+        component:NormaComponent
       },
       // {
       //   path:'menus',
