@@ -1,0 +1,75 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar frecuencia' : 'Agregar frecuencia' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <form (submit)="onSave($event)">
+        <div class="form-frequencies">
+            <div class="form-input-container">
+                <label for="nombreFrecuencia" class="label-input-container required-field">Nombre de la frecuencia:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="nombreFrecuencia" [formField]="frequencyForm.nombre_frecuencia"
+                        [errorStateMatcher]="nombreFrecuenciaError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_frecuencia')"
+                        placeholder="Ej. Diaria" soloLetrasNumeros>
+                </mat-form-field>
+                @if (nombreFrecuenciaError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of nombreFrecuenciaError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="abreviatura" class="label-input-container required-field">Abreviatura:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="abreviatura" [formField]="frequencyForm.abreviatura"
+                        [errorStateMatcher]="abreviaturaError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'abreviatura')"
+                        placeholder="Ej. D">
+                </mat-form-field>
+                @if (abreviaturaError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of abreviaturaError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="descripcion" class="label-input-container">Descripción:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <textarea matInput id="descripcion" rows="3" [formField]="frequencyForm.descripcion"
+                        placeholder="Opcional"></textarea>
+                </mat-form-field>
+            </div>
+            <div class="form-input-container">
+                <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="frequencyModel().estado" (change)="frequencyModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">
+                    <p class="txt-switch">
+                        La frecuencia está <span class="state-text">&nbsp;{{frequencyModel().estado ? 'activa' : 'inactiva'}}.</span>
+                    </p>
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>

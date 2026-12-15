@@ -18,6 +18,7 @@ import { PlantaComponent } from './pages/monitoring/planta/planta-component';
 import { UnidadMedidaComponent } from './pages/monitoring/unidad-medida/unidad-medida-component';
 import { TipoParametroComponent } from './pages/monitoring/tipo-parametro/tipo-parametro-component';
 import { ParametroComponent } from './pages/monitoring/parametro/parametro-component';
+import { FrecuenciaComponent } from './pages/monitoring/frecuencia/frecuencia-component';
 
 export const routes: Routes = [
   {
@@ -103,6 +104,10 @@ export const routes: Routes = [
       {
         path:'monitoreo/parametros',
         component:ParametroComponent
+      },
+      {
+        path:'monitoreo/frecuencias-monitoreo',
+        component:FrecuenciaComponent
       },
       // {
       //   path:'menus',
