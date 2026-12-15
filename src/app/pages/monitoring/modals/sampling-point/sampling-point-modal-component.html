@@ -1,0 +1,113 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar punto de muestreo' : 'Agregar punto de muestreo' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <form (submit)="onSave($event)">
+        <div class="form-sampling-points">
+            <div class="form-input-container">
+                <label for="plantaSelect" class="label-input-container required-field">Planta:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="plantaSelect" [formField]="pointForm.id_planta" (selectionChange)="onPlantaChange($event.value)">
+                        <mat-option [value]="0">Seleccione una opción</mat-option>
+                        @for (p of plantas(); track p.id) {
+                            <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                @if (pointForm.id_planta().invalid() && pointForm.id_planta().touched()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of pointForm.id_planta().errors(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="etapaSelect" class="label-input-container required-field">Etapa:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="etapaSelect" [formField]="pointForm.id_etapa" (selectionChange)="onEtapaChange($event.value)">
+                        <mat-option [value]="0">{{ pointModel().id_planta ? 'Seleccione una opción' : 'Primero elija una planta' }}</mat-option>
+                        @for (e of etapas(); track e.id) {
+                            <mat-option [value]="e.id">{{ e.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                @if (pointForm.id_etapa().invalid() && pointForm.id_etapa().touched()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of pointForm.id_etapa().errors(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="nombrePunto" class="label-input-container required-field">Nombre del punto:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="nombrePunto" [formField]="pointForm.nombre_punto_muestreo"
+                        [errorStateMatcher]="nombrePuntoError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_punto_muestreo')"
+                        placeholder="Ej. Línea 1">
+                </mat-form-field>
+                @if (nombrePuntoError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of nombrePuntoError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="orden" class="label-input-container required-field">Orden en la etapa:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="orden" type="number" [formField]="pointForm.orden"
+                        [errorStateMatcher]="ordenError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'orden')">
+                </mat-form-field>
+                @if (ordenError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of ordenError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container full-width">
+                <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="pointModel().estado" (change)="pointModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">
+                    <p class="txt-switch">
+                        El punto de muestreo está <span class="state-text">&nbsp;{{pointModel().estado ? 'activo' : 'inactivo'}}.</span>
+                    </p>
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>

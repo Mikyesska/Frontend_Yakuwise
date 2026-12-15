@@ -715,6 +715,17 @@
         }
     }
 
+    // Estilos de modal puntos de muestreo
+    .custom-responsive-modal-sampling-point {
+        width: 25rem;
+        max-width: 100vw;
+        height: auto;
+
+        @include m.respond-to(md) {
+            width: 45rem;
+        }
+    }
+
     // Estilos de modal frecuencias
     .custom-responsive-modal-frequency {
         width: 25rem;

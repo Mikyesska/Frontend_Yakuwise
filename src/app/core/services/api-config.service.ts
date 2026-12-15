@@ -71,6 +71,12 @@ export class ApiConfigService {
   // Endpoint específico para etapas
   readonly etapasEndpoint = signal(`${this.baseUrl()}/api/monitoreo/etapas/`);
 
+  // Endpoint específico para puntos de muestreo
+  readonly puntosMuestreoEndpoint = signal(`${this.baseUrl()}/api/monitoreo/puntos-muestreo/`);
+
+  // Endpoint específico para parámetros por punto de muestreo (horarios de medición)
+  readonly parametrosPuntoMuestreoEndpoint = signal(`${this.baseUrl()}/api/monitoreo/parametros-punto-muestreo/`);
+
   // Endpoint específico para frecuencias de monitoreo
   readonly frecuenciasEndpoint = signal(`${this.baseUrl()}/api/monitoreo/frecuencias-monitoreo/`);
 
