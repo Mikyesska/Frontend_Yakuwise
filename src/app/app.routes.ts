@@ -21,6 +21,7 @@ import { ParametroComponent } from './pages/monitoring/parametro/parametro-compo
 import { FrecuenciaComponent } from './pages/monitoring/frecuencia/frecuencia-component';
 import { HorarioComponent } from './pages/monitoring/horario/horario-component';
 import { NormaComponent } from './pages/monitoring/norma/norma-component';
+import { FlujoPlantaComponent } from './pages/monitoring/flujo-planta/flujo-planta-component';
 
 export const routes: Routes = [
   {
@@ -106,6 +107,10 @@ export const routes: Routes = [
       {
         path:'monitoreo/parametros',
         component:ParametroComponent
+      },
+      {
+        path:'monitoreo/plantas/:id/flujo',
+        component:FlujoPlantaComponent
       },
       {
         path:'monitoreo/frecuencias-monitoreo',

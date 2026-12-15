@@ -1,0 +1,204 @@
+<section class="container">
+    <div class="title-container">
+        <div class="title-body">
+            <p class="title">Flujo de la planta</p>
+        </div>
+        <div class="menu-route">
+            <svg class="icon-home" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" routerLink="/home/welcome/">
+                <path fill="currentColor"
+                    d="M261.56 101.28a8 8 0 0 0-11.06 0L66.4 277.15a8 8 0 0 0-2.47 5.79L63.9 448a32 32 0 0 0 32 32H192a16 16 0 0 0 16-16V328a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8v136a16 16 0 0 0 16 16h96.06a32 32 0 0 0 32-32V282.94a8 8 0 0 0-2.47-5.79Z" />
+                <path fill="currentColor"
+                    d="m490.91 244.15l-74.8-71.56V64a16 16 0 0 0-16-16h-48a16 16 0 0 0-16 16v32l-57.92-55.38C272.77 35.14 264.71 32 256 32c-8.68 0-16.72 3.14-22.14 8.63l-212.7 203.5c-6.22 6-7 15.87-1.34 22.37A16 16 0 0 0 43 267.56L250.5 69.28a8 8 0 0 1 11.06 0l207.52 198.28a16 16 0 0 0 22.59-.44c6.14-6.36 5.63-16.86-.76-22.97" />
+            </svg>
+            &nbsp;&nbsp;
+            <p class="module">Monitoreo&nbsp;</p>
+            <p>/&nbsp;<a routerLink="/api/monitoreo/plantas" class="route-link">Plantas</a>&nbsp;/ Flujo</p>
+        </div>
+    </div>
+
+    <div class="body-container">
+        @if (isLoading()) {
+            <div class="state-box">
+                <mat-spinner diameter="36" />
+            </div>
+        } @else if (notFound()) {
+            <div class="state-box">
+                <mat-icon class="state-icon">search_off</mat-icon>
+                <p>La planta no existe o fue eliminada.</p>
+                <a mat-button routerLink="/api/monitoreo/plantas">Volver a plantas</a>
+            </div>
+        } @else if (flujo(); as planta) {
+          <div class="flow-page">
+            <!-- Cabecera de la planta -->
+            <header class="plant-header">
+                <div class="plant-info">
+                    <h2 class="plant-name">
+                        {{ planta.nombre_planta }}
+                        <span class="plant-code">{{ planta.abreviatura_planta }}</span>
+                        @if (!planta.estado) {
+                            <span class="badge badge-inactive">Inactiva</span>
+                        }
+                    </h2>
+                    <p class="plant-meta">{{ planta.nombre_tipo_planta }} · {{ planta.nombre_proyecto }}</p>
+                </div>
+                <app-button-component type="button" label="Nueva etapa" icon="plus" color="primary"
+                    (click)="openStageModal()" onKeyPress />
+            </header>
+
+            @if (planta.etapas.length === 0) {
+                <div class="state-box">
+                    <mat-icon class="state-icon">account_tree</mat-icon>
+                    <p>Esta planta todavía no tiene etapas.</p>
+                    <p class="muted">Agregue la primera etapa del proceso (por ejemplo, "Ingreso") para empezar a dibujar el flujo.</p>
+                </div>
+            } @else {
+                <!-- Flujo: tarjetas de etapas en orden -->
+                <nav class="flow" aria-label="Etapas de la planta">
+                    @for (etapa of planta.etapas; track etapa.id_etapa; let last = $last) {
+                        <button type="button" class="stage-card"
+                            [class.selected]="etapa.id_etapa === selectedEtapaId()"
+                            [class.inactive]="!etapa.estado"
+                            [attr.aria-pressed]="etapa.id_etapa === selectedEtapaId()"
+                            (click)="selectEtapa(etapa)">
+                            <span class="stage-order">{{ etapa.orden }}</span>
+                            <span class="stage-name">{{ etapa.nombre_etapa }}</span>
+                            <span class="stage-stats">
+                                {{ plural(etapa.puntos.length, 'punto', 'puntos') }} ·
+                                {{ plural(countParametros(etapa), 'parámetro', 'parámetros') }}
+                            </span>
+                            @if (!etapa.estado) {
+                                <span class="badge badge-inactive">Inactiva</span>
+                            }
+                        </button>
+                        @if (!last) {
+                            <mat-icon class="flow-arrow" aria-hidden="true">arrow_forward</mat-icon>
+                        }
+                    }
+                </nav>
+
+                <!-- Detalle de la etapa seleccionada -->
+                @if (selectedEtapa(); as etapa) {
+                    <section class="stage-detail">
+                        <header class="detail-header">
+                            <h3 class="detail-title">
+                                <span class="stage-order small">{{ etapa.orden }}</span>
+                                {{ etapa.nombre_etapa }}
+                            </h3>
+                            <div class="detail-actions">
+                                <button type="button" mat-stroked-button (click)="openStageModal(etapa)">
+                                    <mat-icon>edit</mat-icon> Editar etapa
+                                </button>
+                                <button type="button" mat-stroked-button class="btn-danger" (click)="deleteEtapa(etapa)">
+                                    <mat-icon>delete</mat-icon> Eliminar etapa
+                                </button>
+                                <button type="button" mat-flat-button (click)="openPointModal(etapa)">
+                                    <mat-icon>add</mat-icon> Punto de muestreo
+                                </button>
+                            </div>
+                        </header>
+
+                        @if (etapa.puntos.length === 0) {
+                            <p class="muted empty-points">
+                                Esta etapa no tiene puntos de muestreo. Los parámetros se miden en un punto:
+                                agregue uno (por ejemplo, "Línea 1") para poder asignarle parámetros.
+                            </p>
+                        }
+
+                        @for (punto of etapa.puntos; track punto.id_punto_muestreo) {
+                            <article class="point" [class.inactive]="!punto.estado">
+                                <header class="point-header">
+                                    <h4 class="point-name">
+                                        <mat-icon class="point-icon">place</mat-icon>
+                                        {{ punto.nombre_punto_muestreo }}
+                                        @if (!punto.estado) {
+                                            <span class="badge badge-inactive">Inactivo</span>
+                                        }
+                                    </h4>
+                                    <div class="point-actions">
+                                        <button type="button" mat-icon-button matTooltip="Editar punto"
+                                            (click)="openPointModal(etapa, punto)">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                        <button type="button" mat-icon-button class="btn-remove" matTooltip="Eliminar punto"
+                                            (click)="deletePunto(punto)">
+                                            <mat-icon>delete</mat-icon>
+                                        </button>
+                                        <button type="button" mat-stroked-button (click)="openAssignModal(punto)">
+                                            <mat-icon>add</mat-icon> Parámetro
+                                        </button>
+                                    </div>
+                                </header>
+
+                                @if (punto.parametros.length === 0) {
+                                    <p class="muted empty-params">Sin parámetros asignados.</p>
+                                } @else {
+                                    <div class="params-wrapper">
+                                        <table class="params-table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Parámetro</th>
+                                                    <th scope="col">Límite permisible</th>
+                                                    <th scope="col">Fuente</th>
+                                                    <th scope="col">Horarios de medición</th>
+                                                    <th scope="col" class="col-actions">Acción</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (parametro of punto.parametros; track parametro.id_parametro) {
+                                                    <tr>
+                                                        <td>
+                                                            <span class="param-name">{{ parametro.nombre_parametro }}</span>
+                                                            @if (parametro.abreviatura && parametro.abreviatura !== parametro.nombre_parametro) {
+                                                                <span class="param-abbr">{{ parametro.abreviatura }}</span>
+                                                            }
+                                                        </td>
+                                                        <td [class.muted]="!parametro.limite">
+                                                            {{ formatLimite(parametro.limite, parametro.abreviatura_unidad_medida) }}
+                                                        </td>
+                                                        <td>
+                                                            @if (parametro.limite; as limite) {
+                                                                <span class="badge badge-source" [matTooltip]="limite.fuente_display">{{ limite.fuente }}</span>
+                                                            } @else {
+                                                                <span class="muted">—</span>
+                                                            }
+                                                        </td>
+                                                        <td>
+                                                            <div class="schedules">
+                                                                @for (horario of parametro.horarios; track horario.id_parametro_punto_muestreo) {
+                                                                    <span class="schedule-chip" [matTooltip]="horario.nombre_frecuencia + ' · ' + horario.nombre_horario">
+                                                                        {{ horario.abreviatura_frecuencia }} · {{ horario.hora }}
+                                                                        <button type="button" class="chip-remove" aria-label="Quitar horario"
+                                                                            (click)="removeHorario(parametro, horario)">
+                                                                            <mat-icon>close</mat-icon>
+                                                                        </button>
+                                                                    </span>
+                                                                } @empty {
+                                                                    <span class="muted">Sin programar</span>
+                                                                }
+                                                            </div>
+                                                        </td>
+                                                        <td class="col-actions">
+                                                            <button type="button" mat-icon-button matTooltip="Editar límite / agregar horario"
+                                                                (click)="openAssignModal(punto, parametro)">
+                                                                <mat-icon>edit</mat-icon>
+                                                            </button>
+                                                            <button type="button" mat-icon-button class="btn-remove" matTooltip="Quitar del punto"
+                                                                (click)="removeParametro(punto, parametro)">
+                                                                <mat-icon>delete</mat-icon>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                            </article>
+                        }
+                    </section>
+                }
+            }
+          </div>
+        }
+    </div>
+</section>

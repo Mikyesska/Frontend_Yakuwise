@@ -1,0 +1,121 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar parámetro' : 'Asignar parámetro' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <p class="assign-context">Punto de muestreo: <strong>{{ data.nombre_punto_muestreo }}</strong></p>
+    <form (submit)="onSave($event)">
+        <div class="form-assign">
+            <div class="form-input-container full-width">
+                <label for="parametroSelect" class="label-input-container required-field">Parámetro:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="parametroSelect" [formField]="assignForm.id_parametro" (selectionChange)="clearError('id_parametro')">
+                        <mat-option [value]="0">Seleccione una opción</mat-option>
+                        @for (p of parametros(); track p.id) {
+                            <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <ng-container *ngTemplateOutlet="errores; context: { $implicit: parametroError }" />
+            </div>
+
+            <p class="section-title full-width">Límite permisible</p>
+            <div class="form-input-container">
+                <label for="inferior" class="label-input-container">Límite inferior:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="inferior" inputmode="decimal" [formField]="assignForm.limite_inferior"
+                        [errorStateMatcher]="inferiorError.matcher" (input)="clearError('limite_inferior')"
+                        placeholder="Sin mínimo">
+                </mat-form-field>
+                <ng-container *ngTemplateOutlet="errores; context: { $implicit: inferiorError }" />
+            </div>
+            <div class="form-input-container">
+                <label for="superior" class="label-input-container">Límite superior:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="superior" inputmode="decimal" [formField]="assignForm.limite_superior"
+                        [errorStateMatcher]="superiorError.matcher" (input)="clearError('limite_superior')"
+                        placeholder="Sin máximo">
+                </mat-form-field>
+                <ng-container *ngTemplateOutlet="errores; context: { $implicit: superiorError }" />
+            </div>
+            <div class="form-input-container full-width">
+                <label for="fuenteSelect" class="label-input-container">Fuente del límite (Normativa o parámetro técnico):</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="fuenteSelect" [formField]="assignForm.fuente" (selectionChange)="clearError('fuente')">
+                        <mat-option value="">Seleccione una opción</mat-option>
+                        @if (normas().length > 0) {
+                            <mat-optgroup label="Normativas">
+                                @for (n of normas(); track n.id) {
+                                    <mat-option [value]="n.id">{{ n.nombre }}</mat-option>
+                                }
+                            </mat-optgroup>
+                        }
+                        <mat-optgroup label="Parámetro técnico">
+                            <mat-option value="TEC">Técnico-operativo de la planta</mat-option>
+                        </mat-optgroup>
+                    </mat-select>
+                </mat-form-field>
+                <ng-container *ngTemplateOutlet="errores; context: { $implicit: fuenteError }" />
+            </div>
+
+            <p class="section-title full-width">
+                {{ isEditMode() ? 'Agregar horarios de medición' : 'Horarios de medición' }}
+            </p>
+            <div class="form-input-container">
+                <label for="frecuenciaSelect" class="label-input-container">Frecuencia:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="frecuenciaSelect" [formField]="assignForm.id_frecuencia" (selectionChange)="clearError('id_frecuencia')">
+                        <mat-option [value]="0">Ninguna</mat-option>
+                        @for (f of frecuencias(); track f.id) {
+                            <mat-option [value]="f.id">{{ f.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <ng-container *ngTemplateOutlet="errores; context: { $implicit: frecuenciaError }" />
+            </div>
+            <div class="form-input-container">
+                <label for="horarioSelect" class="label-input-container">Horarios:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="horarioSelect" multiple placeholder="Ninguno" [formField]="assignForm.id_horarios"
+                        (selectionChange)="clearError('id_horarios')">
+                        @for (h of horarios(); track h.id) {
+                            <mat-option [value]="h.id">{{ h.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <ng-container *ngTemplateOutlet="errores; context: { $implicit: horarioError }" />
+            </div>
+            <p class="hint full-width">
+                Puede marcar varios horarios con la misma frecuencia, por ejemplo Diaria en Mañana, Tarde y Noche.
+            </p>
+            @if (frecuencias().length === 0 || horarios().length === 0) {
+                <p class="hint full-width">
+                    Para programar mediciones primero registre frecuencias y horarios en el menú Monitoreo.
+                </p>
+            }
+        </div>
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Asignar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>
+
+<ng-template #errores let-tracker>
+    @if (tracker.mostrarErrores()) {
+        <mat-error class="error-list-container">
+            <div class="error-list">
+                @for (error of tracker.errores(); track error.kind) {
+                    <div class="error-row">
+                        <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                        <span>{{ error.message }}</span>
+                    </div>
+                }
+            </div>
+        </mat-error>
+    }
+</ng-template>

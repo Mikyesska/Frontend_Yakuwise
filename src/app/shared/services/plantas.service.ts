@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiConfigService } from '../../core/services/api-config.service';
 import { CreatePlantaRequest, GetPlantasParams, PlantaResponse, PlantasListResponse } from '../interfaces/plantas-interface';
+import { FlujoPlanta } from '../interfaces/flujo-planta-interface';
 
 @Injectable({
   providedIn: 'root',
@@ -63,5 +64,10 @@ export class PlantasService {
 
   deletePlanta(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiConfig.plantasEndpoint()}${id}/`);
+  }
+
+  /** Planta con sus etapas → puntos de muestreo → parámetros (límites y horarios). */
+  getFlujo(id: number): Observable<FlujoPlanta> {
+    return this.http.get<FlujoPlanta>(`${this.apiConfig.plantasEndpoint()}${id}/flujo/`);
   }
 }

@@ -74,6 +74,11 @@
                 <ng-container matColumnDef="accion">
                     <th mat-header-cell *matHeaderCellDef>Acción</th>
                     <td mat-cell *matCellDef="let element">
+                        <a mat-icon-button class="btn-flow" matTooltip="Ver flujo de la planta" matTooltipPosition="below"
+                            [routerLink]="['/api/monitoreo/plantas', element.id_planta, 'flujo']"
+                            [attr.aria-label]="'Ver flujo de ' + element.nombre_planta">
+                            <mat-icon>account_tree</mat-icon>
+                        </a>
                         <button type="button" class="btn-edit" matTooltip="Editar" (click)="openPlantModal(element)"
                             matTooltipPosition="below">
                             <svg class="icon-edit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">

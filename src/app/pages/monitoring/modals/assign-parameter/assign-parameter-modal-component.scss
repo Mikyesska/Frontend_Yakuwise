@@ -1,0 +1,36 @@
+@use 'abstracts/variables' as v;
+@use 'abstracts/mixins' as m;
+
+.assign-context {
+    margin: 0 0 0.75rem;
+    color: v.$gray-500;
+}
+
+.form-assign {
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+
+    @include m.respond-to(md) {
+        grid-template-columns: repeat(2, 1fr);
+        column-gap: 1rem;
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+    }
+
+    .section-title {
+        margin: 0.75rem 0 0;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid v.$gray-200;
+        font-weight: 500;
+        color: v.$primary-color;
+    }
+
+    .hint {
+        margin: 0;
+        font-size: 0.85rem;
+        color: v.$gray-500;
+    }
+}
