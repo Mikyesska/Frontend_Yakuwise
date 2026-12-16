@@ -69,7 +69,10 @@ export const errorParserInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: HttpErrorResponse) => {
       if (err.status === 401) {
         authService.clearSession();
-        router.navigate(['/login']);
+        // Varias peticiones pueden fallar a la vez: solo la primera guarda a dónde volver
+        if (!router.url.startsWith('/login')) {
+          router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+        }
         const mensaje = 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.';
         return throwError(() => ({ status: 401, mensajeGeneral: mensaje, mensajeCompleto: mensaje }));
       }

@@ -10,6 +10,6 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  router.navigate(['/login']);
-  return false;
+  // Tras iniciar sesión se vuelve a lo que se quería abrir (p. ej. el enlace de un correo)
+  return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
