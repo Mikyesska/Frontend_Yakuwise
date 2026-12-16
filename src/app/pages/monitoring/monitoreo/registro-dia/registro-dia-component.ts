@@ -310,7 +310,7 @@ export class RegistroDiaComponent {
     this.dialog.open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
       data: {
         title: fuera.length === 1 ? 'Valor fuera del límite' : `${fuera.length} valores fuera del límite`,
-        message: `${detalle}\n\nSi la lectura es correcta, confírmela: se registrará como anormalidad.`,
+        message: `${detalle}\n\nSi la lectura es correcta, confírmela: se registrará como anormalidad y se avisará a supervisión.`,
         confirmLabel: 'Confirmar lectura',
       },
       panelClass: 'custom-responsive-modal-confirm',
@@ -334,11 +334,12 @@ export class RegistroDiaComponent {
         observacion: this.borradores()[parametro.id_parametro_punto_muestreo]?.observacion.trim() ?? '',
       })),
     }).subscribe({
-      next: ({ fuera_de_rango }) => {
+      next: ({ fuera_de_rango, avisados }) => {
         this.isSaving.set(false);
         const guardadas = filas.length === 1 ? '1 medición registrada' : `${filas.length} mediciones registradas`;
         if (fuera_de_rango) {
-          this.alertService.warning(`${guardadas}, ${fuera_de_rango} fuera del límite. Avise a su supervisor.`, 6000);
+          const aviso = avisados ? 'Ya se avisó a supervisión.' : 'Avise a su supervisor.';
+          this.alertService.warning(`${guardadas}, ${fuera_de_rango} fuera del límite. ${aviso}`, 6000);
         } else {
           this.alertService.success(`${guardadas}.`, 2500);
         }

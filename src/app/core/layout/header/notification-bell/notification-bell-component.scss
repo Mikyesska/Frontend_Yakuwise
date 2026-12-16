@@ -1,0 +1,105 @@
+@use 'abstracts/variables' as v;
+
+.bell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background: v.$light-primary-color;
+    }
+
+    .count {
+        position: absolute;
+        top: 0.1rem;
+        right: 0;
+        min-width: 1.1rem;
+        padding: 0 0.25rem;
+        border-radius: 999px;
+        background: v.$icon-error-color;
+        color: v.$white;
+        font-size: 0.7rem;
+        font-weight: 500;
+        line-height: 1.1rem;
+        text-align: center;
+    }
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid v.$gray-200;
+}
+
+.panel-title {
+    font-weight: 500;
+}
+
+.read-all {
+    min-height: 2rem;
+    border: 0;
+    background: transparent;
+    font-size: 0.85rem;
+    color: v.$primary-active-color;
+    cursor: pointer;
+}
+
+.notice-item {
+    padding-block: 0.6rem;
+    border-bottom: 1px solid v.$gray-200;
+}
+
+.notice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    line-height: 1.3;
+    white-space: normal;
+
+    .notice-detail,
+    .notice-date {
+        font-size: 0.8rem;
+        color: v.$gray-500;
+    }
+
+    &.unread {
+        .notice-title {
+            font-weight: 600;
+
+            &::before {
+                content: '';
+                display: inline-block;
+                width: 0.5rem;
+                height: 0.5rem;
+                margin-right: 0.4rem;
+                border-radius: 50%;
+                background: v.$icon-error-color;
+            }
+        }
+
+        .notice-detail {
+            color: v.$text-color;
+        }
+    }
+}
+
+.empty {
+    padding: 1.25rem 1rem;
+    font-size: 0.9rem;
+    color: v.$gray-500;
+}
+
+.see-all {
+    color: v.$primary-active-color;
+}

@@ -1,0 +1,187 @@
+@use 'abstracts/variables' as v;
+@use 'abstracts/mixins' as m;
+
+$pendiente: hsl(27, 85%, 34%);
+$atencion: hsl(207, 86%, 33%);
+$cerrada: hsl(177, 74%, 26%);
+
+.loading {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 1rem;
+}
+
+.state-message {
+    padding: 1.5rem 0;
+}
+
+.summary {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid $pendiente;
+    border-radius: v.$radius;
+    background: hsl(32, 90%, 94%);
+    color: v.$text-color;
+
+    .value {
+        margin-bottom: 0.25rem;
+        font-size: 1.35rem;
+        line-height: 1.3;
+        font-weight: 500;
+    }
+
+    .status {
+        margin-top: 0.25rem;
+        font-weight: 500;
+        color: $pendiente;
+    }
+
+    &.EN_ATENCION {
+        border-left-color: $atencion;
+        background: v.$light-primary-color;
+
+        .status {
+            color: $atencion;
+        }
+    }
+
+    &.CERRADA {
+        border-left-color: $cerrada;
+        background: hsl(177, 60%, 95%);
+
+        .status {
+            color: $cerrada;
+        }
+    }
+}
+
+.note {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.details {
+    display: grid;
+    gap: 0.6rem 1.5rem;
+    margin: 1rem 0;
+
+    @include m.respond-to(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        .wide {
+            grid-column: 1 / -1;
+        }
+    }
+
+    dt {
+        font-size: 0.8rem;
+        color: v.$gray-500;
+    }
+
+    dd {
+        color: v.$text-color;
+        overflow-wrap: anywhere;
+    }
+}
+
+h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: v.$text-color;
+}
+
+.actions {
+    margin-bottom: 1rem;
+    list-style: none;
+
+    li {
+        padding: 0 0 0.75rem 1rem;
+        border-left: 2px solid v.$gray-400;
+    }
+
+    .none {
+        padding: 0;
+        border: 0;
+        font-size: 0.9rem;
+    }
+
+    .action-text {
+        color: v.$text-color;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    small {
+        font-size: 0.8rem;
+        color: v.$gray-500;
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: v.$text-color;
+
+    textarea,
+    input {
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.6rem;
+        border: 1px solid v.$gray-400;
+        border-radius: v.$radius;
+        background: v.$white;
+        font-size: 1rem;
+        color: v.$text-color;
+
+        &:focus {
+            outline: 0;
+            border-color: v.$primary-color;
+        }
+    }
+
+    textarea {
+        resize: vertical;
+    }
+}
+
+.error {
+    margin: -0.25rem 0 0.75rem;
+    font-size: 0.85rem;
+    color: v.$icon-error-color;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin: 0.75rem 0 1rem;
+
+    button {
+        min-height: 2.75rem;
+        padding: 0 1rem;
+        border: 1px solid v.$primary-active-color;
+        border-radius: v.$radius;
+        font-size: 0.95rem;
+        cursor: pointer;
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+    }
+
+    .primary {
+        background: v.$primary-active-color;
+        color: v.$white;
+    }
+
+    .secondary {
+        background: transparent;
+        color: v.$primary-active-color;
+    }
+}

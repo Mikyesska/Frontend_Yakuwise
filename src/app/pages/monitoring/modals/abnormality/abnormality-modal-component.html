@@ -1,0 +1,99 @@
+<p mat-dialog-title class="modal-title">
+    Anormalidad
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" aria-label="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    @if (loadError()) {
+        <p class="state-message">{{ loadError() }}</p>
+    } @else if (anormalidad(); as a) {
+        <section class="summary" [class]="a.estado">
+            <p class="value">{{ a.medicion.nombre_parametro }}: {{ a.medicion.valor }} {{ a.medicion.unidad }}</p>
+            <p>{{ a.tipo_error }} ({{ formatRango(a.medicion.limite_inferior, a.medicion.limite_superior) }})</p>
+            <p class="status">
+                {{ a.estado_display }}
+                @if (a.fecha_cierre) { el {{ a.fecha_cierre | date: 'dd/MM/yyyy HH:mm' }} }
+            </p>
+        </section>
+        @if (!a.medicion.fuera_de_rango) {
+            <p class="note">La medición se corrigió y ya está dentro del límite. Se conserva por las acciones registradas.</p>
+        }
+
+        <dl class="details">
+            <div><dt>Planta</dt><dd>{{ a.nombre_planta }}</dd></div>
+            <div><dt>Punto</dt><dd>{{ a.medicion.nombre_punto_muestreo }}, {{ a.medicion.nombre_etapa }}</dd></div>
+            <div><dt>Medición</dt><dd>{{ a.medicion.fecha_programada | date: 'dd/MM/yyyy' }}, {{ a.medicion.nombre_horario }} {{ a.medicion.hora }}</dd></div>
+            <div><dt>Registró</dt><dd>{{ a.medicion.usuario }}, {{ a.medicion.fecha_monitoreo | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+            @if (a.medicion.observacion) {
+                <div class="wide"><dt>Observación</dt><dd>{{ a.medicion.observacion }}</dd></div>
+            }
+            @for (c of a.medicion.correcciones; track $index) {
+                <div class="wide"><dt>Corrección</dt><dd>{{ c.valor_anterior }} → {{ c.valor_nuevo }} por {{ c.usuario }}: {{ c.motivo }}</dd></div>
+            }
+        </dl>
+
+        <h3>Acciones correctivas</h3>
+        <ol class="actions">
+            @for (accion of a.acciones; track accion.id_accion_correctiva) {
+                <li>
+                    <p class="action-text">{{ accion.descripcion }}</p>
+                    <small>{{ accion.usuario }} · {{ accion.fecha_accion_correctiva | date: 'dd/MM/yyyy HH:mm' }}</small>
+                </li>
+            } @empty {
+                <li class="none">Todavía no se registró ninguna.</li>
+            }
+        </ol>
+
+        @if (errorServidor()) {
+            <p class="error" role="alert">{{ errorServidor() }}</p>
+        }
+        @if (a.estado !== 'CERRADA') {
+            <form (submit)="onSave($event)">
+                <label class="field">Acción realizada
+                    <textarea rows="3" maxlength="2000" [value]="descripcion()" [disabled]="isSaving()"
+                        placeholder="Ej. Se ajustó la dosificación de cal y se repitió la medición: pH 7.8"
+                        (input)="descripcion.set($any($event.target).value)"></textarea>
+                </label>
+                @if (errorDescripcion()) {
+                    <p class="error" role="alert">{{ errorDescripcion() }}</p>
+                }
+                <label class="field">¿Cuándo se hizo? (vacío si fue ahora)
+                    <input type="datetime-local" [value]="fecha()" [max]="maxFecha" [disabled]="isSaving()"
+                        (change)="fecha.set($any($event.target).value)">
+                </label>
+                <mat-checkbox [checked]="cerrar()" [disabled]="isSaving()" (change)="cerrar.set($event.checked)">
+                    El problema quedó resuelto, cerrar la anormalidad
+                </mat-checkbox>
+                <div class="buttons">
+                    @if (a.acciones.length > 0 && !descripcion().trim()) {
+                        <button type="button" class="secondary" [disabled]="isSaving()" (click)="marcarResuelta()">Marcar como resuelta</button>
+                    }
+                    <button type="submit" class="primary" [disabled]="isSaving()">
+                        {{ isSaving() ? 'Guardando...' : cerrar() ? 'Registrar y cerrar' : 'Registrar acción' }}
+                    </button>
+                </div>
+            </form>
+        } @else if (reabriendo()) {
+            <form (submit)="onReabrir($event)">
+                <label class="field">Motivo para reabrir
+                    <input type="text" maxlength="300" placeholder="Ej. El valor volvió a subir" [value]="motivo()"
+                        [disabled]="isSaving()" (input)="motivo.set($any($event.target).value)">
+                </label>
+                @if (errorMotivo()) {
+                    <p class="error" role="alert">{{ errorMotivo() }}</p>
+                }
+                <div class="buttons">
+                    <button type="button" class="secondary" [disabled]="isSaving()" (click)="reabriendo.set(false)">Cancelar</button>
+                    <button type="submit" class="primary" [disabled]="isSaving()">{{ isSaving() ? 'Guardando...' : 'Reabrir' }}</button>
+                </div>
+            </form>
+        } @else {
+            <div class="buttons">
+                <button type="button" class="secondary" (click)="intentado.set(false); reabriendo.set(true)">Reabrir</button>
+            </div>
+        }
+    } @else {
+        <div class="loading"><mat-spinner diameter="36" /></div>
+    }
+</mat-dialog-content>

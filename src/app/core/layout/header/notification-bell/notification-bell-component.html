@@ -1,0 +1,28 @@
+@if (visible()) {
+    <button type="button" class="bell" [matMenuTriggerFor]="avisosMenu" [attr.aria-label]="etiqueta()">
+        <mat-icon>{{ noLeidas() ? 'notifications_active' : 'notifications_none' }}</mat-icon>
+        @if (noLeidas()) {
+            <span class="count" aria-hidden="true">{{ noLeidas() > 99 ? '99+' : noLeidas() }}</span>
+        }
+    </button>
+    <mat-menu #avisosMenu="matMenu" xPosition="before">
+        <div class="panel-header">
+            <span class="panel-title">Avisos</span>
+            @if (noLeidas()) {
+                <button type="button" class="read-all" (click)="leerTodas($event)">Marcar como leídos</button>
+            }
+        </div>
+        @for (aviso of notificaciones(); track aviso.id_notificacion) {
+            <button mat-menu-item class="notice-item" (click)="abrir(aviso)">
+                <span class="notice" [class.unread]="!aviso.leida">
+                    <span class="notice-title">{{ aviso.titulo }}</span>
+                    <span class="notice-detail">{{ aviso.detalle }}</span>
+                    <span class="notice-date">{{ aviso.fecha_creacion | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </span>
+            </button>
+        } @empty {
+            <p class="empty">Sin avisos. Aquí verá las mediciones que salgan del límite permitido.</p>
+        }
+        <button mat-menu-item class="see-all" (click)="verTodas()">Ver todas las anormalidades</button>
+    </mat-menu>
+}

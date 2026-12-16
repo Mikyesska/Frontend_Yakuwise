@@ -781,6 +781,17 @@
         }
     }
 
+    // Estilos de modal anormalidad
+    .custom-responsive-modal-abnormality {
+        width: 25rem;
+        max-width: 100vw;
+        height: auto;
+
+        @include m.respond-to(md) {
+            width: 42rem;
+        }
+    }
+
     // Estilos de modal confirmación
     .custom-responsive-modal-confirm {
         width: 25rem;

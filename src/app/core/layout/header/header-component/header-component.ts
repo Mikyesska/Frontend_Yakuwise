@@ -9,10 +9,11 @@ import {MatIconModule} from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { LoginResponse } from '../../../../shared/interfaces/login-interface';
 import { Subscription } from 'rxjs';
+import { NotificationBellComponent } from '../notification-bell/notification-bell-component';
 
 @Component({
   selector: 'app-header-component',
-  imports: [TitleCasePipe, MatButtonModule, MatMenuModule, MatIconModule, MatDividerModule],
+  imports: [TitleCasePipe, MatButtonModule, MatMenuModule, MatIconModule, MatDividerModule, NotificationBellComponent],
   templateUrl: './header-component.html',
   styleUrl: './header-component.scss',
 })

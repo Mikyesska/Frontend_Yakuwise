@@ -72,6 +72,8 @@ export interface RegistrarMonitoreoRequest {
 export interface RegistrarMonitoreoResponse {
     registrados: number;
     fuera_de_rango: number;
+    /** Personas a las que se avisó de los valores fuera de límite. */
+    avisados: number;
 }
 
 export interface CorregirMonitoreoRequest {

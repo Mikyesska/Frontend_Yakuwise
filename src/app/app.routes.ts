@@ -22,6 +22,7 @@ import { FrecuenciaComponent } from './pages/monitoring/frecuencia/frecuencia-co
 import { HorarioComponent } from './pages/monitoring/horario/horario-component';
 import { NormaComponent } from './pages/monitoring/norma/norma-component';
 import { MonitoreoComponent } from './pages/monitoring/monitoreo/monitoreo-component';
+import { AnormalidadComponent } from './pages/monitoring/anormalidad/anormalidad-component';
 import { FlujoPlantaComponent } from './pages/monitoring/flujo-planta/flujo-planta-component';
 
 export const routes: Routes = [
@@ -128,6 +129,15 @@ export const routes: Routes = [
       {
         path:'monitoreo/monitoreos',
         component:MonitoreoComponent
+      },
+      {
+        path:'monitoreo/anormalidades',
+        component:AnormalidadComponent
+      },
+      {
+        // Las acciones correctivas se registran dentro de cada anormalidad
+        path:'monitoreo/acciones-correctivas',
+        redirectTo:'monitoreo/anormalidades'
       },
       // {
       //   path:'menus',

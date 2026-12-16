@@ -1,0 +1,105 @@
+<section class="container">
+    <div class="title-container">
+        <div class="title-body">
+            <p class="title">Anormalidades</p>
+        </div>
+        <div class="menu-route">
+            <svg class="icon-home" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" routerLink="/home/welcome/">
+                <path fill="currentColor"
+                    d="M261.56 101.28a8 8 0 0 0-11.06 0L66.4 277.15a8 8 0 0 0-2.47 5.79L63.9 448a32 32 0 0 0 32 32H192a16 16 0 0 0 16-16V328a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8v136a16 16 0 0 0 16 16h96.06a32 32 0 0 0 32-32V282.94a8 8 0 0 0-2.47-5.79Z" />
+                <path fill="currentColor"
+                    d="m490.91 244.15l-74.8-71.56V64a16 16 0 0 0-16-16h-48a16 16 0 0 0-16 16v32l-57.92-55.38C272.77 35.14 264.71 32 256 32c-8.68 0-16.72 3.14-22.14 8.63l-212.7 203.5c-6.22 6-7 15.87-1.34 22.37A16 16 0 0 0 43 267.56L250.5 69.28a8 8 0 0 1 11.06 0l207.52 198.28a16 16 0 0 0 22.59-.44c6.14-6.36 5.63-16.86-.76-22.97" />
+            </svg>
+            &nbsp;&nbsp;
+            <p class="module">Monitoreo&nbsp;</p>
+            <p>/ Anormalidades</p>
+        </div>
+    </div>
+
+    <div class="body-container">
+        <div class="abnormality-page">
+            <div class="info-box" role="note">
+                <mat-icon aria-hidden="true">info</mat-icon>
+                <p>
+                    Mediciones que salieron del límite permitido. Registre qué se hizo en cada una y ciérrela cuando
+                    esté resuelta. Los responsables reciben un aviso aquí y por correo.
+                </p>
+            </div>
+
+            <div class="states" role="group" aria-label="Estado">
+                @for (opcion of estados; track opcion.valor) {
+                    <button type="button" class="state" [class.selected]="opcion.valor === estado().valor"
+                        [attr.aria-pressed]="opcion.valor === estado().valor" (click)="selectEstado(opcion)">
+                        {{ opcion.nombre }}
+                        @if (cantidad(opcion.valor) !== null) {
+                            <strong>{{ cantidad(opcion.valor) }}</strong>
+                        }
+                    </button>
+                }
+            </div>
+
+            <div class="filters">
+                <label class="filter-wide">Proyecto
+                    <select [value]="proyecto()" (change)="proyecto.set($any($event.target).value); filtrar()">
+                        <option value="">Todos</option>
+                        @for (p of proyectos(); track p.id_proyecto) {
+                            <option [value]="p.id_proyecto">{{ p.nombre_proyecto }}</option>
+                        }
+                    </select>
+                </label>
+                <label>Desde
+                    <input type="date" [value]="desde()" [max]="hasta()" (change)="desde.set($any($event.target).value); filtrar()">
+                </label>
+                <label>Hasta
+                    <input type="date" [value]="hasta()" [min]="desde()" (change)="hasta.set($any($event.target).value); filtrar()">
+                </label>
+                <label class="filter-wide">Buscar
+                    <input type="search" placeholder="Parámetro, punto o planta" [value]="search()"
+                        (input)="search.set($any($event.target).value); filtrar()">
+                </label>
+            </div>
+
+            @if (!loaded()) {
+                <div class="loading"><mat-spinner diameter="36" /></div>
+            } @else if (loadError()) {
+                <p class="empty">{{ loadError() }}</p>
+            } @else if (anormalidades().length === 0) {
+                <p class="empty">{{ hayFiltros() ? 'No hay anormalidades con estos filtros.' : estado().vacio }}</p>
+            } @else {
+                <ul class="list">
+                    @for (a of anormalidades(); track a.id_anormalidad) {
+                        <li>
+                            <button type="button" class="row" [class]="a.estado" (click)="verDetalle(a.id_anormalidad)">
+                                <span class="cell">
+                                    <span class="strong">{{ a.medicion.nombre_parametro }}: {{ a.medicion.valor }} {{ a.medicion.unidad }}</span>
+                                    <small>{{ a.tipo_error }} ({{ formatRango(a.medicion.limite_inferior, a.medicion.limite_superior) }})</small>
+                                </span>
+                                <span class="cell">
+                                    {{ a.nombre_planta }}
+                                    <small>{{ a.medicion.nombre_etapa }} · {{ a.medicion.nombre_punto_muestreo }}</small>
+                                </span>
+                                <span class="cell">
+                                    {{ a.medicion.fecha_programada | date: 'dd/MM/yyyy' }}
+                                    <small>{{ a.medicion.nombre_horario }} · {{ a.medicion.hora }}</small>
+                                </span>
+                                <span class="cell">
+                                    @if (a.acciones.at(-1); as ultima) {
+                                        <span class="last-action">{{ ultima.descripcion }}</span>
+                                        <small>{{ ultima.usuario }} · {{ ultima.fecha_accion_correctiva | date: 'dd/MM/yyyy HH:mm' }}</small>
+                                    } @else {
+                                        <small>Sin acción correctiva</small>
+                                    }
+                                </span>
+                                <span class="chip" [class]="a.estado">{{ a.estado_display }}</span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (total() > 0) {
+                <mat-paginator [length]="total()" [pageSize]="pageSize()" [pageIndex]="pageIndex()"
+                    (page)="onPageChange($event)" showFirstLastButtons [pageSizeOptions]="[10, 20, 50]" />
+            }
+        </div>
+    </div>
+</section>
