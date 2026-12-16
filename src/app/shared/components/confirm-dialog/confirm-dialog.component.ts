@@ -30,6 +30,7 @@ export interface ConfirmDialogData {
     .confirm-message {
       margin: 0 0 1.25rem;
       line-height: 1.5;
+      white-space: pre-line;
     }
 
   `,

@@ -1,0 +1,44 @@
+<p mat-dialog-title class="modal-title">
+    Corregir medición
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <p class="context">
+        {{ data.parametro.nombre_parametro }} en {{ data.punto }}. Valor registrado:
+        <strong>{{ registro.valor }} {{ data.parametro.unidad }}</strong>
+    </p>
+    <form (submit)="onSave($event)">
+        <div class="form-input-container">
+            <label for="valorCorrecto" class="label-input-container required-field">Valor correcto:</label>
+            <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                <input matInput id="valorCorrecto" inputmode="decimal" autocomplete="off" maxlength="16" [value]="valor()"
+                    (input)="valor.set($any($event.target).value)">
+            </mat-form-field>
+            @if (errorValor()) {
+                <p class="message error" role="alert">{{ errorValor() }}</p>
+            } @else if (evaluacion().estado === 'fuera') {
+                <p class="message warning">{{ evaluacion().mensaje }} Quedará como anormalidad.</p>
+            }
+        </div>
+        <div class="form-input-container">
+            <label for="motivo" class="label-input-container required-field">Motivo:</label>
+            <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                <input matInput id="motivo" maxlength="300" placeholder="Ej. Error al digitar" [value]="motivo()"
+                    (input)="motivo.set($any($event.target).value)">
+            </mat-form-field>
+            @if (errorMotivo()) {
+                <p class="message error" role="alert">{{ errorMotivo() }}</p>
+            }
+        </div>
+        <p class="hint">El valor anterior y el motivo quedan guardados en el historial.</p>
+        @if (errorServidor()) {
+            <p class="message error" role="alert">{{ errorServidor() }}</p>
+        }
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">{{ isSaving() ? 'Guardando...' : 'Corregir' }}</button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>

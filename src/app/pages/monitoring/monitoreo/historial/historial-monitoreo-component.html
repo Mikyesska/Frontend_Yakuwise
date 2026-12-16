@@ -1,0 +1,66 @@
+<div class="filters">
+    <label>Desde
+        <input type="date" [value]="desde()" [max]="hasta()" (change)="desde.set($any($event.target).value); filtrar()">
+    </label>
+    <label>Hasta
+        <input type="date" [value]="hasta()" [min]="desde()" (change)="hasta.set($any($event.target).value); filtrar()">
+    </label>
+    <label class="filter-search">Buscar
+        <input type="search" placeholder="Parámetro o punto" [value]="search()"
+            (input)="search.set($any($event.target).value); filtrar()">
+    </label>
+    <mat-checkbox [checked]="soloFuera()" (change)="soloFuera.set($event.checked); filtrar()">Solo fuera del límite</mat-checkbox>
+</div>
+
+@if (loadError()) {
+    <p class="empty">{{ loadError() }}</p>
+} @else if (loaded() && monitoreos().length === 0) {
+    <p class="empty">No hay mediciones con estos filtros.</p>
+} @else {
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Parámetro</th>
+                    <th scope="col">Valor</th>
+                    <th scope="col">Límite</th>
+                    <th scope="col">Registrado por</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (m of monitoreos(); track m.id_monitoreo) {
+                    <tr>
+                        <td class="nowrap">
+                            {{ m.fecha_programada | date: 'dd/MM/yyyy' }}
+                            <small>{{ m.nombre_horario }} · {{ m.hora }}</small>
+                        </td>
+                        <td>
+                            <span class="strong">{{ m.nombre_parametro }}</span>
+                            <small>{{ m.nombre_etapa }} · {{ m.nombre_punto_muestreo }}</small>
+                        </td>
+                        <td [class.fuera]="m.fuera_de_rango">
+                            <span class="strong nowrap">{{ m.valor }} {{ m.unidad }}</span>
+                            @if (m.fuera_de_rango) {
+                                <small class="flag"><mat-icon>warning</mat-icon> Fuera del límite</small>
+                            }
+                        </td>
+                        <td class="nowrap">{{ formatRango(m.limite_inferior, m.limite_superior) || 'Sin límite' }}</td>
+                        <td>
+                            {{ m.usuario }}
+                            <small>{{ m.fecha_monitoreo | date: 'dd/MM/yyyy HH:mm' }}</small>
+                            @if (m.observacion) {
+                                <small>“{{ m.observacion }}”</small>
+                            }
+                            @for (c of m.correcciones; track $index) {
+                                <small>Corregido {{ c.valor_anterior }} → {{ c.valor_nuevo }} por {{ c.usuario }}: {{ c.motivo }}</small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<mat-paginator [length]="total()" [pageSize]="pageSize()" [pageIndex]="pageIndex()" (page)="onPageChange($event)"
+    showFirstLastButtons [pageSizeOptions]="[10, 20, 50]" />

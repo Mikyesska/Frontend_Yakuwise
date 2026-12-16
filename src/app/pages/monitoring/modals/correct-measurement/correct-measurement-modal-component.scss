@@ -1,0 +1,23 @@
+@use 'abstracts/variables' as v;
+
+.context {
+    margin: 0 0 1rem;
+}
+
+.message,
+.hint {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.85rem;
+}
+
+.hint {
+    color: v.$gray-500;
+}
+
+.error {
+    color: v.$icon-error-color;
+}
+
+.warning {
+    color: hsl(27, 85%, 34%);
+}

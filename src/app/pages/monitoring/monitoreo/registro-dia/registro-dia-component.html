@@ -1,0 +1,207 @@
+@if (isLoading()) {
+    <div class="state-box"><mat-spinner diameter="36" /></div>
+} @else if (loadError()) {
+    <div class="state-box">
+        <mat-icon class="state-icon">cloud_off</mat-icon>
+        <p>{{ loadError() }}</p>
+        <button type="button" mat-stroked-button (click)="load(true)">Reintentar</button>
+    </div>
+} @else if (jornada(); as hoja) {
+    <!-- Día -->
+    <div class="day-bar">
+        <div class="day-nav">
+            <button type="button" mat-icon-button aria-label="Día anterior" (click)="moverDia(-1)">
+                <mat-icon>chevron_left</mat-icon>
+            </button>
+            <label class="day-label">
+                <span class="day-name">{{ esHoy() ? 'Hoy' : (hoja.fecha | date: 'dd/MM/yyyy') }}</span>
+                <input type="date" aria-label="Fecha de registro" [value]="hoja.fecha" [max]="hoja.hoy"
+                    (change)="cambiarFecha($any($event.target).value || null)">
+            </label>
+            <button type="button" mat-icon-button aria-label="Día siguiente" [disabled]="esHoy()" (click)="moverDia(1)">
+                <mat-icon>chevron_right</mat-icon>
+            </button>
+        </div>
+        @if (avance().total > 0) {
+            <div class="progress">
+                <span class="progress-text"><strong>{{ avance().registrados }}</strong> de {{ avance().total }} mediciones del día</span>
+                <div class="progress-track" role="progressbar" aria-label="Avance del día" aria-valuemin="0"
+                    aria-valuemax="100" [attr.aria-valuenow]="avance().porcentaje">
+                    <div class="progress-fill" [class.done]="avance().porcentaje === 100" [style.width.%]="avance().porcentaje"></div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!esHoy()) {
+        <div class="notice">
+            <mat-icon>event</mat-icon>
+            <span>
+                @if (hoja.se_puede_registrar) {
+                    Está registrando mediciones atrasadas, del {{ hoja.fecha | date: 'dd/MM/yyyy' }}.
+                } @else {
+                    Solo consulta: se puede registrar hasta {{ hoja.dias_registro_atrasado }} días atrás.
+                }
+            </span>
+            <button type="button" mat-button (click)="cambiarFecha(null)">Ir a hoy</button>
+        </div>
+    }
+
+    @if (hoja.horarios.length === 0) {
+        <div class="state-box">
+            <mat-icon class="state-icon">science</mat-icon>
+            <p>Esta planta no tiene mediciones configuradas.</p>
+            <p class="muted">En Plantas, abra el flujo de la planta y asigne parámetros con su frecuencia y horarios.</p>
+        </div>
+    } @else {
+        <!-- Horarios -->
+        <nav class="shifts" aria-label="Horarios de medición">
+            @for (r of resumenes(); track r.horario.id_horario) {
+                <button type="button" class="shift" [class.selected]="r.horario.id_horario === selectedHorarioId()"
+                    [attr.aria-pressed]="r.horario.id_horario === selectedHorarioId()" (click)="selectHorario(r.horario)">
+                    <span class="shift-name">{{ r.horario.nombre_horario }}</span>
+                    <span class="shift-hour">{{ r.horario.hora }}</span>
+                    <span class="shift-state" [class]="r.estado">
+                        @switch (r.estado) {
+                            @case ('completo') { <mat-icon>check_circle</mat-icon> Completo }
+                            @case ('sin-programar') { No toca hoy }
+                            @default { {{ r.registrados }} de {{ r.total }} }
+                        }
+                    </span>
+                    @if (r.conBorrador) {
+                        <span class="shift-draft">Sin guardar</span>
+                    }
+                </button>
+            }
+        </nav>
+
+        @if (horarioSinIniciar()) {
+            <div class="notice">
+                <mat-icon>schedule</mat-icon>
+                <span>Este horario empieza a las {{ selectedHorario()!.hora }}. Verifique que sea el correcto.</span>
+            </div>
+        }
+
+        <!-- Puntos y parámetros -->
+        @if (puntosProgramados().length === 0) {
+            <p class="no-scheduled">No hay mediciones programadas en este horario para este día.</p>
+        }
+        @for (punto of puntosProgramados(); track punto.id_punto_muestreo) {
+            <ng-container *ngTemplateOutlet="puntoTpl; context: { $implicit: punto }" />
+        }
+
+        @if (totalExtra() > 0) {
+            <details class="extra" [open]="extraConDatos()">
+                <summary>Otros parámetros que hoy no tocan ({{ totalExtra() }})</summary>
+                @for (punto of puntosExtra(); track punto.id_punto_muestreo) {
+                    <ng-container *ngTemplateOutlet="puntoTpl; context: { $implicit: punto }" />
+                }
+            </details>
+        }
+
+        @if (porGuardar().length > 0) {
+            <div class="save-bar">
+                <span>{{ porGuardar().length === 1 ? '1 valor' : porGuardar().length + ' valores' }} sin guardar</span>
+                <button type="button" mat-flat-button class="save-button" [disabled]="isSaving()" (click)="guardar()">
+                    {{ isSaving() ? 'Guardando...' : 'Guardar' }}
+                </button>
+            </div>
+        }
+    }
+}
+
+<ng-template #puntoTpl let-punto>
+    <section class="point">
+        <header class="point-header">
+            <mat-icon>place</mat-icon>
+            <h3>{{ punto.nombre_punto_muestreo }}</h3>
+            <span class="muted">{{ punto.nombre_etapa }}</span>
+        </header>
+        <div class="params">
+            @for (p of punto.parametros; track p.id_parametro_punto_muestreo) {
+                @if (p.registro; as registro) {
+                    <article class="param registered" [class.fuera]="registro.fuera_de_rango">
+                        <div class="param-info">
+                            <span class="param-name">{{ p.nombre_parametro }}</span>
+                            <span class="param-hint">
+                                {{ registro.usuario }} · {{ registro.fecha_monitoreo | date: (registro.fecha_monitoreo.startsWith(jornada()!.fecha) ? 'HH:mm' : 'dd/MM HH:mm') }}
+                                @if (registro.corregido) { · corregido }
+                            </span>
+                        </div>
+                        <div class="param-result">
+                            <span class="result-value">{{ registro.valor }} <small>{{ p.unidad }}</small></span>
+                            @if (registro.puede_corregir) {
+                                <button type="button" mat-icon-button [attr.aria-label]="'Corregir ' + p.nombre_parametro"
+                                    (click)="corregir(punto, p)">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                            }
+                        </div>
+                        @if (registro.fuera_de_rango) {
+                            <p class="param-message">
+                                <mat-icon>warning</mat-icon>
+                                Fuera del límite ({{ formatRango(registro.limite_inferior, registro.limite_superior) }})
+                            </p>
+                        }
+                        @if (registro.observacion) {
+                            <p class="param-note">“{{ registro.observacion }}”</p>
+                        }
+                    </article>
+                } @else {
+                    @let evaluacion = evaluar(p);
+                    @let errorServidor = erroresServidor()[p.id_parametro_punto_muestreo];
+                    <article class="param" [class]="errorServidor ? 'imposible' : evaluacion.estado">
+                        <div class="param-info">
+                            <label class="param-name" [attr.for]="'valor-' + p.id_parametro_punto_muestreo">{{ p.nombre_parametro }}</label>
+                            <span class="param-hint">
+                                @if (p.limite) {
+                                    <span class="range">Límite {{ formatRango(p.limite.limite_inferior, p.limite.limite_superior) }}</span>
+                                } @else {
+                                    Sin límite
+                                }
+                                @if (p.valor_anterior !== null) { <span class="range previous">Anterior: {{ p.valor_anterior }}</span> }
+                            </span>
+                        </div>
+                        @if (jornada()!.se_puede_registrar) {
+                            <div class="param-entry">
+                                <div class="value-box">
+                                    <input class="value-input" type="text" inputmode="decimal" autocomplete="off" placeholder="—"
+                                        enterkeyhint="next" maxlength="16" [id]="'valor-' + p.id_parametro_punto_muestreo"
+                                        [attr.aria-describedby]="'mensaje-' + p.id_parametro_punto_muestreo"
+                                        [attr.aria-invalid]="evaluacion.estado === 'invalido' || evaluacion.estado === 'imposible'"
+                                        [value]="borradores()[p.id_parametro_punto_muestreo]?.valor ?? ''" [disabled]="isSaving()"
+                                        (input)="escribir(p, { valor: $any($event.target).value })"
+                                        (keydown.enter)="siguienteCampo($event)">
+                                    <span class="value-unit">{{ p.unidad }}</span>
+                                </div>
+                                @if (!mostrarNota(p)) {
+                                    <button type="button" mat-icon-button [attr.aria-label]="'Agregar observación a ' + p.nombre_parametro"
+                                        (click)="abrirNota(p)">
+                                        <mat-icon>add_comment</mat-icon>
+                                    </button>
+                                }
+                            </div>
+                            <p class="param-message" aria-live="polite" [id]="'mensaje-' + p.id_parametro_punto_muestreo">
+                                @if (errorServidor) {
+                                    <mat-icon>error</mat-icon> {{ errorServidor }}
+                                } @else if (evaluacion.mensaje) {
+                                    <mat-icon>{{ evaluacion.estado === 'conforme' ? 'check_circle' : evaluacion.estado === 'fuera' ? 'warning' : 'error' }}</mat-icon>
+                                    {{ evaluacion.mensaje }}
+                                }
+                            </p>
+                            @if (mostrarNota(p)) {
+                                <input class="note-input" type="text" maxlength="500" [disabled]="isSaving()"
+                                    [attr.aria-label]="'Observación de ' + p.nombre_parametro"
+                                    placeholder="Observación (opcional)"
+                                    [value]="borradores()[p.id_parametro_punto_muestreo]?.observacion ?? ''"
+                                    (input)="escribir(p, { observacion: $any($event.target).value })">
+                            }
+                        } @else {
+                            <span class="muted">No registrado</span>
+                        }
+                    </article>
+                }
+            }
+        </div>
+    </section>
+</ng-template>

@@ -1,0 +1,480 @@
+@use 'abstracts/variables' as v;
+@use 'abstracts/mixins' as m;
+
+// Tonos con contraste suficiente para leer al sol
+$ok: hsl(177, 74%, 26%);
+$ok-bg: hsl(177, 60%, 95%);
+$fuera: hsl(27, 85%, 34%);
+$fuera-bg: hsl(32, 90%, 94%);
+$mal: v.$icon-error-color;
+$mal-bg: hsl(357, 74%, 96%);
+
+:host {
+    display: block;
+}
+
+.muted {
+    color: v.$gray-500;
+}
+
+.state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 3rem 1rem;
+    text-align: center;
+
+    p {
+        margin: 0;
+    }
+
+    .state-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 48px;
+        color: v.$gray-400;
+    }
+}
+
+// ---------- Día y avance
+.day-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+// Los límites no se parten en dos líneas
+.range {
+    white-space: nowrap;
+}
+
+.previous {
+    display: block;
+}
+
+.day-nav {
+    display: flex;
+    align-items: center;
+
+    button:disabled {
+        opacity: 0.3;
+    }
+}
+
+// El selector de fecha nativo cubre la etiqueta: se toca el nombre del día
+.day-label {
+    position: relative;
+    min-width: 7rem;
+    padding: 0.5rem;
+    border-radius: v.$radius;
+    text-align: center;
+    cursor: pointer;
+
+    &:focus-within {
+        outline: 2px solid v.$primary-color;
+    }
+
+    .day-name {
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+
+        &::-webkit-calendar-picker-indicator {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+    }
+}
+
+.progress {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+
+    .progress-text {
+        font-size: 0.9rem;
+    }
+
+    .progress-track {
+        height: 0.5rem;
+        margin-top: 0.25rem;
+        border-radius: 999px;
+        background: v.$gray-200;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: v.$primary-color;
+        transition: width 0.3s ease;
+
+        &.done {
+            background: $ok;
+        }
+    }
+}
+
+.notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.5rem;
+    background: v.$light-primary-color;
+
+    span {
+        flex: 1 1 12rem;
+    }
+}
+
+// ---------- Horarios
+.shifts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+
+    @include m.respond-to(md) {
+        grid-template-columns: repeat(auto-fill, 11rem);
+    }
+}
+
+.shift {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    padding: 0.6rem 0.75rem;
+    border: 2px solid v.$gray-200;
+    border-radius: 0.5rem;
+    background: v.$white;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid v.$primary-color;
+        outline-offset: 2px;
+    }
+
+    &.selected {
+        border-color: v.$primary-color;
+        background: hsl(206, 87%, 97%);
+    }
+
+    .shift-name {
+        font-weight: 500;
+    }
+
+    .shift-hour {
+        font-size: 0.85rem;
+        color: v.$gray-500;
+    }
+
+    .shift-state {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        font-size: 0.85rem;
+        color: v.$gray-500;
+
+        &.completo {
+            color: $ok;
+        }
+
+        &.atrasado {
+            color: $fuera;
+            font-weight: 500;
+        }
+
+        mat-icon {
+            width: 16px;
+            height: 16px;
+            font-size: 16px;
+            color: inherit;
+        }
+    }
+
+    .shift-draft {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: v.$primary-active-color;
+    }
+}
+
+.no-scheduled {
+    margin: 0 0 1rem;
+    padding: 1rem;
+    border-radius: v.$radius;
+    background: v.$gray-100;
+}
+
+.extra {
+    margin-bottom: 1rem;
+
+    summary {
+        padding: 0.75rem 0;
+        font-weight: 500;
+        color: v.$primary-active-color;
+        cursor: pointer;
+    }
+}
+
+// ---------- Puntos
+.point {
+    margin-bottom: 1.25rem;
+}
+
+.point-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+
+    h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 500;
+    }
+
+    mat-icon {
+        color: v.$primary-color;
+    }
+}
+
+.params {
+    display: grid;
+    gap: 0.5rem;
+
+    @include m.respond-to(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+// ---------- Parámetro
+.param {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    align-content: start;
+    gap: 0.15rem 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid v.$gray-200;
+    border-left: 4px solid v.$gray-400;
+    border-radius: 0.5rem;
+    background: v.$white;
+
+    .param-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .param-name {
+        font-weight: 500;
+    }
+
+    .param-hint {
+        font-size: 0.85rem;
+        color: v.$gray-500;
+    }
+
+    .param-message,
+    .param-note {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 0.85rem;
+    }
+
+    .param-message {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+
+        &:empty {
+            display: none;
+        }
+
+        mat-icon {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            font-size: 18px;
+            color: inherit;
+        }
+    }
+
+    .param-note {
+        color: v.$gray-500;
+    }
+
+    &.registered,
+    &.conforme {
+        border-left-color: $ok;
+    }
+
+    &.conforme .param-message {
+        color: $ok;
+    }
+
+    &.fuera {
+        border-left-color: $fuera;
+        background: $fuera-bg;
+
+        .param-message,
+        .result-value {
+            color: $fuera;
+            font-weight: 500;
+        }
+
+        .param-hint,
+        .param-note {
+            color: v.$text-color;
+        }
+    }
+
+    &.invalido,
+    &.imposible {
+        border-left-color: $mal;
+        background: $mal-bg;
+
+        .param-message {
+            color: $mal;
+            font-weight: 500;
+        }
+
+        .value-box {
+            border-color: $mal;
+        }
+    }
+
+    &.registered:not(.fuera) {
+        background: $ok-bg;
+    }
+}
+
+.param-entry,
+.param-result {
+    display: flex;
+    align-items: center;
+}
+
+.param-result {
+    min-height: 3rem;
+}
+
+.result-value {
+    font-size: 1.25rem;
+    font-weight: 500;
+
+    small {
+        font-size: 0.8rem;
+        font-weight: 400;
+    }
+}
+
+.value-box {
+    display: flex;
+    align-items: center;
+    width: 8.25rem;
+    height: 3rem;
+    border: 1px solid v.$gray-500;
+    border-radius: 0.5rem;
+    background: v.$white;
+
+    &:focus-within {
+        border-color: v.$primary-color;
+        box-shadow: 0 0 0 1px v.$primary-color;
+    }
+
+    .value-unit {
+        flex-shrink: 0;
+        max-width: 4.5rem;
+        padding-right: 0.6rem;
+        font-size: 0.8rem;
+        color: v.$gray-500;
+        overflow-wrap: anywhere;
+    }
+}
+
+.value-input,
+.note-input {
+    // Al enfocar, que la barra de guardado no tape el campo
+    scroll-margin-block: 1rem 6rem;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+}
+
+.value-input {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    padding: 0 0.6rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.note-input {
+    grid-column: 1 / -1;
+    height: 2.75rem;
+    margin-top: 0.25rem;
+    padding: 0 0.6rem;
+    border: 1px solid v.$gray-400;
+    border-radius: 0.5rem;
+    background: v.$white;
+    font-size: 1rem;
+
+    &:focus {
+        border-color: v.$primary-color;
+    }
+}
+
+// ---------- Barra de guardado: siempre al alcance del pulgar
+.save-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid v.$gray-200;
+    border-radius: 0.5rem;
+    background: v.$white;
+    box-shadow: 0 -2px 12px hsla(206, 30%, 20%, 0.15);
+
+    .save-button {
+        min-width: 9rem;
+        height: 3rem;
+        border-radius: v.$radius;
+        background: v.$primary-active-color;
+        color: v.$white;
+        font-size: 1rem;
+
+        &:disabled {
+            opacity: 0.6;
+        }
+    }
+}

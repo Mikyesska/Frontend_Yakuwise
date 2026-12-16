@@ -1,0 +1,120 @@
+@use 'abstracts/variables' as v;
+@use 'abstracts/mixins' as m;
+
+:host {
+    display: block;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    label {
+        display: flex;
+        flex: 1 1 7.5rem;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+        font-size: 0.85rem;
+        color: v.$gray-500;
+    }
+
+    .filter-search {
+        flex-basis: 12rem;
+    }
+
+    @include m.respond-to(md) {
+        label {
+            max-width: 12rem;
+        }
+
+        .filter-search {
+            max-width: 20rem;
+        }
+    }
+
+    input:not([type='checkbox']) {
+        box-sizing: border-box;
+        width: 100%;
+        height: 2.75rem;
+        padding: 0 0.6rem;
+        border: 1px solid v.$gray-400;
+        border-radius: v.$radius;
+        background: v.$white;
+        font: inherit;
+        font-size: 1rem;
+        color: v.$text-color;
+
+        &:focus {
+            outline: 0;
+            border-color: v.$primary-color;
+        }
+    }
+}
+
+.empty {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    border-radius: v.$radius;
+    background: v.$gray-100;
+    text-align: center;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+th,
+td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid v.$gray-200;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    font-weight: 500;
+    color: v.$gray-500;
+}
+
+small {
+    display: block;
+    font-size: 0.8rem;
+    color: v.$gray-500;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.strong {
+    font-weight: 500;
+}
+
+.fuera,
+.fuera .flag {
+    color: hsl(27, 85%, 34%);
+}
+
+.flag {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+        color: inherit;
+    }
+}

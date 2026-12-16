@@ -1,0 +1,55 @@
+<section class="container">
+    <div class="title-container">
+        <div class="title-body">
+            <p class="title">Registro de monitoreo</p>
+        </div>
+        <div class="menu-route">
+            <svg class="icon-home" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" routerLink="/home/welcome/">
+                <path fill="currentColor"
+                    d="M261.56 101.28a8 8 0 0 0-11.06 0L66.4 277.15a8 8 0 0 0-2.47 5.79L63.9 448a32 32 0 0 0 32 32H192a16 16 0 0 0 16-16V328a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8v136a16 16 0 0 0 16 16h96.06a32 32 0 0 0 32-32V282.94a8 8 0 0 0-2.47-5.79Z" />
+                <path fill="currentColor"
+                    d="m490.91 244.15l-74.8-71.56V64a16 16 0 0 0-16-16h-48a16 16 0 0 0-16 16v32l-57.92-55.38C272.77 35.14 264.71 32 256 32c-8.68 0-16.72 3.14-22.14 8.63l-212.7 203.5c-6.22 6-7 15.87-1.34 22.37A16 16 0 0 0 43 267.56L250.5 69.28a8 8 0 0 1 11.06 0l207.52 198.28a16 16 0 0 0 22.59-.44c6.14-6.36 5.63-16.86-.76-22.97" />
+            </svg>
+            &nbsp;&nbsp;
+            <p class="module">Monitoreo&nbsp;</p>
+            <p>/ Registro</p>
+        </div>
+    </div>
+
+    <div class="body-container">
+        <div class="monitoring-page">
+            @if (isLoading()) {
+                <div class="state-box"><mat-spinner diameter="36" /></div>
+            } @else if (loadError()) {
+                <div class="state-box">
+                    <p>{{ loadError() }}</p>
+                    <button type="button" class="link-button" (click)="loadPlantas()">Reintentar</button>
+                </div>
+            } @else if (selectedPlanta(); as idPlanta) {
+                <div class="toolbar">
+                    <mat-form-field appearance="outline" class="plant-select" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>factory</mat-icon>
+                        <mat-select aria-label="Planta" [value]="idPlanta" (selectionChange)="selectPlanta($event.value)">
+                            @for (planta of plantas(); track planta.id_planta) {
+                                <mat-option [value]="planta.id_planta">{{ planta.nombre_planta }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    <mat-button-toggle-group aria-label="Vista" hideSingleSelectionIndicator [value]="vista()"
+                        (change)="vista.set($event.value)">
+                        <mat-button-toggle value="registro">Registrar</mat-button-toggle>
+                        <mat-button-toggle value="historial">Historial</mat-button-toggle>
+                    </mat-button-toggle-group>
+                </div>
+
+                @if (vista() === 'registro') {
+                    <app-registro-dia-component [idPlanta]="idPlanta" />
+                } @else {
+                    <app-historial-monitoreo-component [idPlanta]="idPlanta" />
+                }
+            } @else {
+                <div class="state-box"><p>No hay plantas activas para monitorear.</p></div>
+            }
+        </div>
+    </div>
+</section>

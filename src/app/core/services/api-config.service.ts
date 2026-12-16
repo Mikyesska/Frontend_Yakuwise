@@ -86,6 +86,9 @@ export class ApiConfigService {
   // Endpoint específico para normas
   readonly normasEndpoint = signal(`${this.baseUrl()}/api/monitoreo/normas/`);
 
+  // Endpoint específico para el registro de monitoreo
+  readonly monitoreosEndpoint = signal(`${this.baseUrl()}/api/monitoreo/monitoreos/`);
+
   
   // Método para obtener la URL base
   getBaseUrl(): string {
