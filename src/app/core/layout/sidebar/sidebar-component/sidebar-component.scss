@@ -12,10 +12,12 @@
         
     &.is-mobile {
         transform: translateX(-200%);
+        visibility: hidden;
 
         &.is-open {
             transform: translateX(0);
-
+            visibility: visible;
+            pointer-events: auto;
         }
     }
     .icon-sidebar {
@@ -243,6 +245,7 @@
   backdrop-filter: blur(1px);
   animation: fadeIn 0.3s ease;
   z-index: -1;
+  pointer-events: auto;
 }
 
 @keyframes fadeIn {

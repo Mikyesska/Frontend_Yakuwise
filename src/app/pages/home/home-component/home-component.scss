@@ -15,6 +15,12 @@
     .sidebar{
         margin: auto;
         z-index: 2;
+        // En móvil queda sobre el contenido aunque el menú esté cerrado: no debe capturar los toques
+        pointer-events: none;
+
+        @include m.respond-to(md) {
+            pointer-events: auto;
+        }
     }
     .main{
         position: absolute;
