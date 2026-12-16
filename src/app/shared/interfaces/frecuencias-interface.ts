@@ -3,6 +3,8 @@ export interface FrecuenciaData {
     nombre_frecuencia: string;
     abreviatura: string;
     descripcion: string;
+    /** 1 = lunes … 7 = domingo. Vacío = sin día fijo. */
+    dias_semana: number[];
     estado: boolean;
 }
 
@@ -10,6 +12,8 @@ export interface CreateFrecuenciaRequest {
     nombre_frecuencia: string;
     abreviatura: string;
     descripcion: string;
+    /** 1 = lunes … 7 = domingo. Vacío = sin día fijo. */
+    dias_semana: number[];
     estado: boolean;
 }
 
@@ -18,6 +22,8 @@ export interface FrecuenciaResponse {
     nombre_frecuencia: string;
     abreviatura: string;
     descripcion: string;
+    /** 1 = lunes … 7 = domingo. Vacío = sin día fijo. */
+    dias_semana: number[];
     estado: boolean;
 }
 

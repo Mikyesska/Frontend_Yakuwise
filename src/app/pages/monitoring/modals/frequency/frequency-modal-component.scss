@@ -3,3 +3,17 @@
     grid-template-columns: 1fr;
     row-gap: 0.25rem;
 }
+
+.days {
+    display: flex;
+
+    mat-button-toggle {
+        flex: 1 1 0;
+        text-align: center;
+    }
+}
+
+.days-hint {
+    margin: 0.35rem 0 0.5rem;
+    font-size: 0.85rem;
+}

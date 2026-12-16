@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatInputModule } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +19,7 @@ import { AlfanumericoDirective } from '../../../../shared/directives/alfanumeric
 
 @Component({
   selector: 'app-frequency-modal-component',
-  imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatTooltipModule, FormField, FormsModule, MatSlideToggleModule, MatInputModule, AlfanumericoDirective],
+  imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatTooltipModule, FormField, FormsModule, MatSlideToggleModule, MatInputModule, MatButtonToggleModule, AlfanumericoDirective],
   templateUrl: './frequency-modal-component.html',
   styleUrl: './frequency-modal-component.scss',
 })
@@ -36,16 +37,28 @@ export class FrequencyModalComponent {
   readonly isEditMode = signal<boolean>(!!this.data?.id_frecuencia);
   readonly isSaving = signal<boolean>(false);
 
+  readonly dias = [
+    { valor: 1, corto: 'Lu', nombre: 'Lunes' },
+    { valor: 2, corto: 'Ma', nombre: 'Martes' },
+    { valor: 3, corto: 'Mi', nombre: 'Miércoles' },
+    { valor: 4, corto: 'Ju', nombre: 'Jueves' },
+    { valor: 5, corto: 'Vi', nombre: 'Viernes' },
+    { valor: 6, corto: 'Sá', nombre: 'Sábado' },
+    { valor: 7, corto: 'Do', nombre: 'Domingo' },
+  ];
+
   readonly frequencyModel = signal<FrecuenciaData>(
     this.data?.id_frecuencia ? {
       nombre_frecuencia: this.data.nombre_frecuencia || '',
       abreviatura: this.data.abreviatura || '',
       descripcion: this.data.descripcion || '',
+      dias_semana: this.data.dias_semana ?? [],
       estado: this.data.estado ?? false,
     } : {
       nombre_frecuencia: '',
       abreviatura: '',
       descripcion: '',
+      dias_semana: [1, 2, 3, 4, 5, 6, 7],
       estado: true,
     }
   );
@@ -60,12 +73,13 @@ export class FrequencyModalComponent {
   nombreFrecuenciaError = this.errorService.createFieldTracker(this.frequencyForm.nombre_frecuencia, this.backendErrors, 'nombre_frecuencia');
   abreviaturaError = this.errorService.createFieldTracker(this.frequencyForm.abreviatura, this.backendErrors, 'abreviatura');
 
-    private preparePayload(): CreateFrecuenciaRequest {
+  private preparePayload(): CreateFrecuenciaRequest {
     const model = this.frequencyModel();
     return {
       nombre_frecuencia: model.nombre_frecuencia.trim(),
       abreviatura: model.abreviatura.trim().replace(/\s+/g, ' '),
       descripcion: model.descripcion.trim(),
+      dias_semana: model.dias_semana,
       estado: model.estado,
     };
   }

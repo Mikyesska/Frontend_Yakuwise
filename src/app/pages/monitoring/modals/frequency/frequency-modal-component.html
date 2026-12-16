@@ -50,6 +50,23 @@
                 }
             </div>
             <div class="form-input-container">
+                <span id="diasLabel" class="label-input-container">Días de medición:</span>
+                <mat-button-toggle-group multiple class="days" aria-labelledby="diasLabel" hideMultipleSelectionIndicator
+                    [value]="frequencyModel().dias_semana" [disabled]="isSaving()"
+                    (change)="frequencyModel.update(m => ({...m, dias_semana: $event.value}))">
+                    @for (dia of dias; track dia.valor) {
+                        <mat-button-toggle [value]="dia.valor" [aria-label]="dia.nombre">{{ dia.corto }}</mat-button-toggle>
+                    }
+                </mat-button-toggle-group>
+                <p class="days-hint">
+                    @if (frequencyModel().dias_semana.length) {
+                        El operador verá estas mediciones como programadas en los días marcados.
+                    } @else {
+                        Sin día fijo: el operador podrá medir cualquier día (por ejemplo, frecuencia mensual).
+                    }
+                </p>
+            </div>
+            <div class="form-input-container">
                 <label for="descripcion" class="label-input-container">Descripción:</label>
                 <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
                     <textarea matInput id="descripcion" rows="3" [formField]="frequencyForm.descripcion"
