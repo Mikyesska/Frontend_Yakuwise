@@ -95,6 +95,49 @@
                     </mat-error>
                 }
             </div>
+            <div class="form-input-container">
+                <label for="valorMinimo" class="label-input-container">Valor mínimo posible:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="valorMinimo" inputmode="decimal" [formField]="parameterForm.valor_minimo"
+                        [errorStateMatcher]="minimoError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'valor_minimo')"
+                        placeholder="Ej. 0">
+                </mat-form-field>
+                @if (minimoError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of minimoError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="valorMaximo" class="label-input-container">Valor máximo posible:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="valorMaximo" inputmode="decimal" [formField]="parameterForm.valor_maximo"
+                        [errorStateMatcher]="maximoError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'valor_maximo')"
+                        placeholder="Ej. 14">
+                </mat-form-field>
+                @if (maximoError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of maximoError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <p class="range-hint full-width">Fuera de este rango el sistema no deja registrar, para evitar errores al digitar. No es el límite permisible, que se define en cada punto de muestreo.</p>
             <div class="form-input-container full-width">
                 <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
                 <mat-slide-toggle id="estado" [checked]="parameterModel().estado" (change)="parameterModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">

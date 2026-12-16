@@ -8,7 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatInputModule } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import { form, FormField, maxLength, min, required } from '@angular/forms/signals';
+import { form, FormField, maxLength, min, pattern, required } from '@angular/forms/signals';
 import { CreateParametroRequest, ParametroData } from '../../../../shared/interfaces/parametros-interface';
 import { FormErrorService } from '../../../../shared/services/form-error.service';
 import { IconService } from '../../../../shared/services/icon.service';
@@ -29,8 +29,13 @@ interface ParameterFormModel {
   abreviatura: string;
   id_unidad_medida: number;
   id_tipo_parametro: number;
+  valor_minimo: string;
+  valor_maximo: string;
   estado: boolean;
 }
+
+// Hasta 10 enteros y 4 decimales (DecimalField max_digits=14, decimal_places=4)
+const DECIMAL_REGEX = /^-?\d{1,10}(\.\d{1,4})?$/;
 
 @Component({
   selector: 'app-parameter-modal-component',
@@ -62,12 +67,16 @@ export class ParameterModalComponent {
       abreviatura: this.data.abreviatura || '',
       id_unidad_medida: this.data.id_unidad_medida,
       id_tipo_parametro: this.data.id_tipo_parametro,
+      valor_minimo: this.toText(this.data.valor_minimo),
+      valor_maximo: this.toText(this.data.valor_maximo),
       estado: this.data.estado ?? false,
     } : {
       nombre_parametro: '',
       abreviatura: '',
       id_unidad_medida: 0,
       id_tipo_parametro: 0,
+      valor_minimo: '',
+      valor_maximo: '',
       estado: true,
     }
   );
@@ -76,6 +85,8 @@ export class ParameterModalComponent {
     required(fieldPath.nombre_parametro, { message: 'El nombre del parámetro es requerido.' });
     maxLength(fieldPath.nombre_parametro, 100, { message: 'El nombre no puede superar los 100 caracteres.' });
     maxLength(fieldPath.abreviatura, 20, { message: 'La abreviatura no puede superar los 20 caracteres.' });
+    pattern(fieldPath.valor_minimo, DECIMAL_REGEX, { message: 'Ingrese un número con punto decimal y hasta 4 decimales.' });
+    pattern(fieldPath.valor_maximo, DECIMAL_REGEX, { message: 'Ingrese un número con punto decimal y hasta 4 decimales.' });
     min(fieldPath.id_tipo_parametro, 1, { message: 'El tipo de parámetro es requerido.' });
     min(fieldPath.id_unidad_medida, 1, { message: 'La unidad de medida es requerida.' });
   });
@@ -83,9 +94,17 @@ export class ParameterModalComponent {
   nombreParametroError = this.errorService.createFieldTracker(this.parameterForm.nombre_parametro, this.backendErrors, 'nombre_parametro');
   abreviaturaError = this.errorService.createFieldTracker(this.parameterForm.abreviatura, this.backendErrors, 'abreviatura');
 
+  minimoError = this.errorService.createFieldTracker(this.parameterForm.valor_minimo, this.backendErrors, 'valor_minimo');
+  maximoError = this.errorService.createFieldTracker(this.parameterForm.valor_maximo, this.backendErrors, 'valor_maximo');
+
   constructor() {
     this.loadTiposParametro();
     this.loadUnidadesMedida();
+  }
+
+  /** El servidor devuelve "14.0000": se muestra "14". */
+  private toText(valor: string | null | undefined): string {
+    return valor === null || valor === undefined ? '' : String(Number(valor));
   }
 
   // Solo se ofrecen opciones activas; al editar se añade la opción actual aunque esté inactiva
@@ -131,6 +150,8 @@ export class ParameterModalComponent {
       abreviatura: abreviatura || null,
       id_unidad_medida: model.id_unidad_medida,
       id_tipo_parametro: model.id_tipo_parametro,
+      valor_minimo: model.valor_minimo.trim() || null,
+      valor_maximo: model.valor_maximo.trim() || null,
       estado: model.estado,
     };
   }
@@ -158,6 +179,8 @@ export class ParameterModalComponent {
   private markAllFieldsAsTouched(): void {
     this.parameterForm.nombre_parametro().markAsTouched();
     this.parameterForm.abreviatura().markAsTouched();
+    this.parameterForm.valor_minimo().markAsTouched();
+    this.parameterForm.valor_maximo().markAsTouched();
     this.parameterForm.id_tipo_parametro().markAsTouched();
     this.parameterForm.id_unidad_medida().markAsTouched();
   }

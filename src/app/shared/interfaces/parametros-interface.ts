@@ -6,6 +6,9 @@ export interface ParametroData {
     nombre_unidad_medida?: string;
     abreviatura_unidad_medida?: string;
     id_tipo_parametro: number;
+    /** Rango físicamente posible; null = sin tope. */
+    valor_minimo: string | null;
+    valor_maximo: string | null;
     nombre_tipo_parametro?: string;
     estado: boolean;
 }
@@ -15,6 +18,9 @@ export interface CreateParametroRequest {
     abreviatura: string | null;
     id_unidad_medida: number;
     id_tipo_parametro: number;
+    /** Rango físicamente posible; null = sin tope. */
+    valor_minimo: string | null;
+    valor_maximo: string | null;
     estado: boolean;
 }
 
@@ -26,6 +32,9 @@ export interface ParametroResponse {
     nombre_unidad_medida: string;
     abreviatura_unidad_medida: string;
     id_tipo_parametro: number;
+    /** Rango físicamente posible; null = sin tope. */
+    valor_minimo: string | null;
+    valor_maximo: string | null;
     nombre_tipo_parametro: string;
     estado: boolean;
 }
