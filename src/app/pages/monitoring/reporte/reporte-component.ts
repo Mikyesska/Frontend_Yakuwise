@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -30,7 +31,7 @@ function haceDias(dias: number): string {
 
 @Component({
   selector: 'app-reporte-component',
-  imports: [DatePipe, RouterLink, MatButtonToggleModule, MatFormFieldModule, MatIconModule, MatProgressSpinnerModule, MatSelectModule, TrendChartComponent],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatIconModule, MatProgressSpinnerModule, MatSelectModule, TrendChartComponent],
   templateUrl: './reporte-component.html',
   styleUrl: './reporte-component.scss',
 })
@@ -52,6 +53,8 @@ export class ReporteComponent {
   readonly error = signal<string>('');
   readonly punto = signal<number | null>(null);
   readonly enTabla = signal<ReadonlySet<number>>(new Set());
+  readonly exportando = signal<boolean>(false);
+  readonly errorExcel = signal<string>('');
 
   readonly puntoActual = computed(() => {
     const puntos = this.datos()?.puntos ?? [];
@@ -116,6 +119,7 @@ export class ReporteComponent {
     this.carga?.unsubscribe();
     this.cargando.set(true);
     this.error.set('');
+    this.errorExcel.set('');
     this.carga = this.tendenciasService.getTendencias(planta, this.desde(), this.hasta()).subscribe({
       next: (datos) => {
         this.datos.set(datos);
@@ -130,6 +134,34 @@ export class ReporteComponent {
       error: (err: AppHttpError) => {
         this.error.set(err.mensajeGeneral || 'No se pudieron cargar las tendencias.');
         this.cargando.set(false);
+      },
+    });
+  }
+
+  /** Descarga el punto y el periodo que se están viendo. */
+  exportarExcel(): void {
+    const planta = this.planta();
+    const datos = this.datos();
+    const punto = this.puntoActual();
+    if (planta === null || !datos || this.errorFechas() || this.exportando()) return;
+    this.exportando.set(true);
+    this.errorExcel.set('');
+    this.tendenciasService.getExcel(planta, datos.desde, datos.hasta, punto?.id_punto_muestreo ?? null).subscribe({
+      next: (archivo) => {
+        const partes = ['Tendencias', datos.nombre_planta, punto?.nombre_punto_muestreo, datos.desde, 'a', datos.hasta];
+        const nombre = partes.filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g, '-');
+        const enlace = document.createElement('a');
+        enlace.href = URL.createObjectURL(archivo);
+        enlace.download = `${nombre}.xlsx`;
+        enlace.click();
+        setTimeout(() => URL.revokeObjectURL(enlace.href));
+        this.exportando.set(false);
+      },
+      error: (err: AppHttpError) => {
+        this.errorExcel.set(err.status === 400 && err.mensajeGeneral
+          ? err.mensajeGeneral
+          : 'No se pudo generar el archivo de Excel. Intente de nuevo.');
+        this.exportando.set(false);
       },
     });
   }

@@ -43,6 +43,11 @@ $tinta-secundaria: #666666;
         flex: 1 1 14rem;
         max-width: 22rem;
     }
+
+    .export {
+        align-self: center;
+        margin-left: auto;
+    }
 }
 
 .period {
@@ -95,6 +100,12 @@ $tinta-secundaria: #666666;
     padding: 0.75rem 1rem;
     border-radius: v.$radius;
     background: v.$gray-100;
+}
+
+.message-error {
+    margin: 0 0 0.75rem;
+    color: v.$icon-error-color;
+    background: hsl(0, 70%, 95%);
 }
 
 .cards {

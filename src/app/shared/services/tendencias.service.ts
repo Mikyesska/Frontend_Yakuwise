@@ -17,4 +17,11 @@ export class TendenciasService {
     const params = new HttpParams().set('planta', idPlanta).set('desde', desde).set('hasta', hasta);
     return this.http.get<Tendencias>(this.apiConfig.tendenciasEndpoint(), { params });
   }
+
+  /** El mismo reporte en Excel (.xlsx), con la tabla y el gráfico de cada parámetro. */
+  getExcel(idPlanta: number, desde: string, hasta: string, idPunto: number | null): Observable<Blob> {
+    let params = new HttpParams().set('planta', idPlanta).set('desde', desde).set('hasta', hasta);
+    if (idPunto !== null) params = params.set('punto', idPunto);
+    return this.http.get(`${this.apiConfig.tendenciasEndpoint()}excel/`, { params, responseType: 'blob' });
+  }
 }

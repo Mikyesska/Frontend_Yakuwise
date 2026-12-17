@@ -23,7 +23,8 @@
                 <p>
                     Muestra cómo evolucionó cada parámetro en el periodo elegido. La línea punteada es el límite
                     permitido y los puntos rojos, las mediciones que quedaron fuera. Pase el cursor o toque el gráfico
-                    para ver cada valor; con «Ver tabla» tiene los mismos datos en una tabla.
+                    para ver cada valor; con «Ver tabla» tiene los mismos datos en una tabla y con «Exportar a Excel»
+                    los descarga con sus gráficos.
                 </p>
             </div>
 
@@ -80,7 +81,19 @@
                             </div>
                         }
                     </div>
+
+                    @if (datos() && !errorFechas()) {
+                        <button type="button" mat-stroked-button class="export" (click)="exportarExcel()"
+                            [disabled]="exportando() || cargando()">
+                            <mat-icon>{{ exportando() ? 'hourglass_top' : 'download' }}</mat-icon>
+                            {{ exportando() ? 'Generando…' : 'Exportar a Excel' }}
+                        </button>
+                    }
                 </div>
+
+                @if (errorExcel()) {
+                    <p class="message message-error" role="alert">{{ errorExcel() }}</p>
+                }
 
                 @if (errorFechas()) {
                     <p class="message" role="alert">{{ errorFechas() }}</p>

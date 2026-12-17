@@ -1,7 +1,7 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, from, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 
 function processNestedValue(valor: any): Record<string, string[]> {
@@ -80,6 +80,15 @@ export const errorParserInterceptor: HttpInterceptorFn = (req, next) => {
       if (err.status === 0) {
         const mensaje = 'No se pudo conectar al servidor. Revisa tu conexión.';
         return throwError(() => ({ status: 0, mensajeGeneral: mensaje, mensajeCompleto: mensaje }));
+      }
+
+      // Una descarga (responseType 'blob') recibe también el error como archivo
+      if (err.error instanceof Blob) {
+        return from(err.error.text()).pipe(switchMap(texto => {
+          let cuerpo: any = null;
+          try { cuerpo = JSON.parse(texto); } catch { /* no era JSON */ }
+          return buildErrorResponse(err, cuerpo, null);
+        }));
       }
 
       const body = err.error && typeof err.error === 'object' ? (err.error as any) : null;
