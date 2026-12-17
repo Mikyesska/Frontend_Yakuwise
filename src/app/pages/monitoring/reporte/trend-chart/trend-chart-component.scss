@@ -1,0 +1,123 @@
+// Colores validados para fondo blanco (azul de la serie frente al rojo de "fuera de límite")
+$serie: #257de0;
+$fuera: #dc3c3d;
+$superficie: #ffffff;
+$tinta-secundaria: #666666;
+$cuadricula: #e7e7e7;
+$eje: #c2c2c2;
+
+:host {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+svg {
+    display: block;
+    overflow: visible;
+    // El dedo puede recorrer el gráfico en horizontal sin bloquear el desplazamiento vertical
+    touch-action: pan-y;
+    cursor: crosshair;
+
+    // El marco solo aparece al llegar con el teclado, no al tocar o hacer clic
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $serie;
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+}
+
+.grid {
+    stroke: $cuadricula;
+    stroke-width: 1;
+}
+
+.axis {
+    stroke: $eje;
+    stroke-width: 1;
+}
+
+.tick {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    fill: $tinta-secundaria;
+}
+
+.limit {
+    fill: none;
+    stroke: $tinta-secundaria;
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+}
+
+.limit-label {
+    font-size: 11px;
+    font-weight: 500;
+    fill: $tinta-secundaria;
+}
+
+.series {
+    fill: none;
+    stroke: $serie;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.crosshair {
+    stroke: $eje;
+    stroke-width: 1;
+}
+
+.marker {
+    fill: $serie;
+    stroke: $superficie;
+    stroke-width: 2;
+
+    &.out {
+        fill: $fuera;
+    }
+}
+
+.tooltip {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 9rem;
+    max-width: 14rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid rgba(11, 11, 11, 0.1);
+    border-radius: 0.5rem;
+    background: $superficie;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    font-size: 0.8rem;
+    color: $tinta-secundaria;
+    pointer-events: none;
+
+    strong {
+        font-size: 1rem;
+        color: #191919;
+    }
+}
+
+.out-label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 500;
+    color: #191919;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+        color: $fuera;
+    }
+}

@@ -1,0 +1,191 @@
+<section class="container">
+    <div class="title-container">
+        <div class="title-body">
+            <p class="title">Reportes</p>
+        </div>
+        <div class="menu-route">
+            <svg class="icon-home" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" routerLink="/home/welcome/">
+                <path fill="currentColor"
+                    d="M261.56 101.28a8 8 0 0 0-11.06 0L66.4 277.15a8 8 0 0 0-2.47 5.79L63.9 448a32 32 0 0 0 32 32H192a16 16 0 0 0 16-16V328a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8v136a16 16 0 0 0 16 16h96.06a32 32 0 0 0 32-32V282.94a8 8 0 0 0-2.47-5.79Z" />
+                <path fill="currentColor"
+                    d="m490.91 244.15l-74.8-71.56V64a16 16 0 0 0-16-16h-48a16 16 0 0 0-16 16v32l-57.92-55.38C272.77 35.14 264.71 32 256 32c-8.68 0-16.72 3.14-22.14 8.63l-212.7 203.5c-6.22 6-7 15.87-1.34 22.37A16 16 0 0 0 43 267.56L250.5 69.28a8 8 0 0 1 11.06 0l207.52 198.28a16 16 0 0 0 22.59-.44c6.14-6.36 5.63-16.86-.76-22.97" />
+            </svg>
+            &nbsp;&nbsp;
+            <p class="module">Monitoreo&nbsp;</p>
+            <p>/ Reportes</p>
+        </div>
+    </div>
+
+    <div class="body-container">
+        <div class="report-page">
+            <div class="info-box" role="note">
+                <mat-icon aria-hidden="true">info</mat-icon>
+                <p>
+                    Muestra cómo evolucionó cada parámetro en el periodo elegido. La línea punteada es el límite
+                    permitido y los puntos rojos, las mediciones que quedaron fuera. Pase el cursor o toque el gráfico
+                    para ver cada valor; con «Ver tabla» tiene los mismos datos en una tabla.
+                </p>
+            </div>
+
+            @if (!plantasCargadas()) {
+                <div class="state-box"><mat-spinner diameter="36" /></div>
+            } @else if (plantas().length === 0 && !error()) {
+                <div class="state-box"><p>No hay plantas activas.</p></div>
+            } @else {
+                <div class="filters">
+                    <mat-form-field appearance="outline" class="filter-plant" subscriptSizing="dynamic">
+                        <mat-label>Planta</mat-label>
+                        <mat-icon matPrefix>factory</mat-icon>
+                        <mat-select [value]="planta()" (selectionChange)="elegirPlanta($event.value)">
+                            @for (p of plantas(); track p.id_planta) {
+                                <mat-option [value]="p.id_planta">{{ p.nombre_planta }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+
+                    @if (datos(); as d) {
+                        @if (d.puntos.length > 1) {
+                            <mat-form-field appearance="outline" class="filter-point" subscriptSizing="dynamic">
+                                <mat-label>Punto de muestreo</mat-label>
+                                <mat-select [value]="puntoActual()?.id_punto_muestreo" (selectionChange)="punto.set($event.value)">
+                                    @for (p of d.puntos; track p.id_punto_muestreo) {
+                                        <mat-option [value]="p.id_punto_muestreo">
+                                            {{ p.nombre_etapa }} · {{ p.nombre_punto_muestreo }}
+                                            @if (medicionesDe(p.id_punto_muestreo) === 0) { (sin mediciones) }
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        }
+                    }
+
+                    <div class="period">
+                        <mat-button-toggle-group aria-label="Periodo" hideSingleSelectionIndicator [value]="periodo()"
+                            (change)="elegirPeriodo($event.value)">
+                            <mat-button-toggle value="7">7 días</mat-button-toggle>
+                            <mat-button-toggle value="30">30 días</mat-button-toggle>
+                            <mat-button-toggle value="90">90 días</mat-button-toggle>
+                            <mat-button-toggle value="personalizado">Fechas</mat-button-toggle>
+                        </mat-button-toggle-group>
+                        @if (periodo() === 'personalizado') {
+                            <div class="dates">
+                                <label>Desde
+                                    <input type="date" [value]="desde()" [max]="hasta() || hoy"
+                                        (change)="elegirFecha('desde', $any($event.target).value)">
+                                </label>
+                                <label>Hasta
+                                    <input type="date" [value]="hasta()" [min]="desde()" [max]="hoy"
+                                        (change)="elegirFecha('hasta', $any($event.target).value)">
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (errorFechas()) {
+                    <p class="message" role="alert">{{ errorFechas() }}</p>
+                } @else if (error()) {
+                    <div class="state-box">
+                        <p>{{ error() }}</p>
+                        <button type="button" class="link-button" (click)="plantas().length ? cargar() : cargarPlantas()">Reintentar</button>
+                    </div>
+                } @else if (!datos()) {
+                    <div class="state-box"><mat-spinner diameter="36" /></div>
+                } @else if (puntoActual(); as p) {
+                    <p class="period-label">
+                        {{ p.nombre_etapa }} · {{ p.nombre_punto_muestreo }} ·
+                        del {{ datos()!.desde | date: 'dd/MM/yyyy' }} al {{ datos()!.hasta | date: 'dd/MM/yyyy' }}
+                    </p>
+                    <div class="cards" [class.refreshing]="cargando()" [attr.aria-busy]="cargando()">
+                        @for (serie of p.parametros; track serie.id_parametro) {
+                            <article class="card">
+                                <header class="card-header">
+                                    <div>
+                                        <h3>{{ serie.nombre_parametro }} <span class="unit">({{ serie.unidad }})</span></h3>
+                                        <small>
+                                            @if (serie.limite) {
+                                                Límite {{ textoLimite(serie) }} · {{ serie.limite.fuente_display }}
+                                            } @else {
+                                                Sin límite permitido definido
+                                            }
+                                        </small>
+                                    </div>
+                                    @if (serie.mediciones.length) {
+                                        <button type="button" class="link-button" (click)="alternarTabla(serie)"
+                                            [attr.aria-pressed]="enTabla().has(serie.id_parametro)">
+                                            {{ enTabla().has(serie.id_parametro) ? 'Ver gráfico' : 'Ver tabla' }}
+                                        </button>
+                                    }
+                                </header>
+
+                                @if (serie.resumen; as r) {
+                                    <dl class="stats">
+                                        <div class="stat-main">
+                                            <dt>Último</dt>
+                                            <dd>
+                                                {{ r.ultimo }} <span class="unit">{{ serie.unidad }}</span>
+                                                @if (r.ultimo_fuera_de_rango) {
+                                                    <span class="out-chip"><mat-icon aria-hidden="true">warning</mat-icon>Fuera de límite</span>
+                                                }
+                                            </dd>
+                                        </div>
+                                        <div><dt>Mínimo</dt><dd>{{ r.minimo }}</dd></div>
+                                        <div><dt>Máximo</dt><dd>{{ r.maximo }}</dd></div>
+                                        <div><dt>Promedio</dt><dd>{{ r.promedio }}</dd></div>
+                                        <div><dt>Fuera de límite</dt><dd>{{ r.fuera_de_rango }} de {{ r.cantidad }}</dd></div>
+                                    </dl>
+
+                                    @if (enTabla().has(serie.id_parametro)) {
+                                        <div class="table-wrap">
+                                            <table>
+                                                <caption class="sr-only">Mediciones de {{ serie.nombre_parametro }}</caption>
+                                                <thead>
+                                                    <tr><th scope="col">Fecha</th><th scope="col">Horario</th><th scope="col" class="num">Valor</th><th scope="col">Límite</th><th scope="col">Estado</th></tr>
+                                                </thead>
+                                                <tbody>
+                                                    @for (m of serie.mediciones; track m.id_monitoreo) {
+                                                        <tr>
+                                                            <td>{{ m.fecha | date: 'dd/MM/yyyy' }}</td>
+                                                            <td>{{ m.nombre_horario }} {{ m.hora }}</td>
+                                                            <td class="num">{{ m.valor }}</td>
+                                                            <td>{{ rango(m.limite_inferior, m.limite_superior) }}</td>
+                                                            <td>
+                                                                @if (m.fuera_de_rango) {
+                                                                    <span class="out-chip"><mat-icon aria-hidden="true">warning</mat-icon>Fuera de límite</span>
+                                                                } @else {
+                                                                    Dentro
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    } @else {
+                                        <ul class="legend" aria-hidden="true">
+                                            <li><span class="key-line"></span>Medición</li>
+                                            @if (r.fuera_de_rango) {
+                                                <li><span class="key-dot"></span>Fuera de límite</li>
+                                            }
+                                            @if (tieneLimites(serie)) {
+                                                <li><span class="key-dash"></span>Límite permitido</li>
+                                            }
+                                        </ul>
+                                        <app-trend-chart [mediciones]="serie.mediciones" [unidad]="serie.unidad"
+                                            [nombre]="serie.nombre_parametro" [desde]="datos()!.desde" [hasta]="datos()!.hasta" />
+                                    }
+                                } @else {
+                                    <p class="empty">Sin mediciones en este periodo.</p>
+                                }
+                            </article>
+                        } @empty {
+                            <p class="empty">Este punto no tiene parámetros asignados.</p>
+                        }
+                    </div>
+                } @else {
+                    <div class="state-box"><p>Esta planta aún no tiene puntos de muestreo con parámetros asignados.</p></div>
+                }
+            }
+        </div>
+    </div>
+</section>

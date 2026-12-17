@@ -89,6 +89,9 @@ export class ApiConfigService {
   // Endpoint específico para el registro de monitoreo
   readonly monitoreosEndpoint = signal(`${this.baseUrl()}/api/monitoreo/monitoreos/`);
 
+  // Endpoint específico para gráficos de tendencia
+  readonly tendenciasEndpoint = signal(`${this.baseUrl()}/api/monitoreo/tendencias/`);
+
   // Endpoint específico para anormalidades
   readonly anormalidadesEndpoint = signal(`${this.baseUrl()}/api/monitoreo/anormalidades/`);
 

@@ -1,0 +1,49 @@
+@if (modelo(); as m) {
+    <svg [attr.width]="ancho()" [attr.height]="alto" [attr.viewBox]="'0 0 ' + ancho() + ' ' + alto" tabindex="0"
+        role="img" [attr.aria-label]="descripcion()" (pointermove)="alMover($event)" (pointerdown)="alMover($event)"
+        (pointerleave)="alSalir($event)" (keydown)="alTeclear($event)" (focus)="alEnfocar()" (blur)="activo.set(null)">
+        <!-- Cuadrícula y ejes -->
+        @for (marca of m.marcasY; track marca.texto) {
+            <line class="grid" [attr.x1]="m.x0" [attr.x2]="m.x1" [attr.y1]="marca.y" [attr.y2]="marca.y" />
+            <text class="tick" [attr.x]="m.x0 - 8" [attr.y]="marca.y" text-anchor="end" dominant-baseline="middle">{{ marca.texto }}</text>
+        }
+        <line class="axis" [attr.x1]="m.x0" [attr.x2]="m.x1" [attr.y1]="m.y1" [attr.y2]="m.y1" />
+        @for (marca of m.marcasX; track marca.fecha) {
+            <text class="tick" [attr.x]="marca.x" [attr.y]="m.y1 + 18" text-anchor="middle">{{ marca.fecha | date: 'dd/MM' }}</text>
+        }
+
+        <!-- Límites permitidos: bajo la línea de datos -->
+        @for (limite of m.limites; track limite.etiqueta) {
+            <path class="limit" [attr.d]="limite.ruta" />
+            <text class="limit-label" [attr.x]="m.x1 + 6" [attr.y]="limite.yEtiqueta" dominant-baseline="middle">{{ limite.etiqueta }}</text>
+        }
+
+        <path class="series" [attr.d]="m.linea" />
+
+        @if (puntoActivo(); as activo) {
+            <line class="crosshair" [attr.x1]="activo.x" [attr.x2]="activo.x" [attr.y1]="m.y0" [attr.y2]="m.y1" />
+        }
+
+        @for (punto of m.puntos; track punto.medicion.id_monitoreo; let i = $index) {
+            @if (esMarcado(punto, i, m.todosLosMarcadores, m.puntos.length) || puntoActivo() === punto) {
+                <circle class="marker" [class.out]="punto.medicion.fuera_de_rango" [attr.cx]="punto.x" [attr.cy]="punto.y"
+                    [attr.r]="puntoActivo() === punto ? 6 : 4" />
+            }
+        }
+    </svg>
+
+    @if (puntoActivo(); as activo) {
+        @if (posicionTooltip(); as pos) {
+            <div class="tooltip" role="status" [style.left.px]="pos.left" [style.right.px]="pos.right" [style.top.px]="pos.top">
+                <strong>{{ activo.medicion.valor }} {{ unidad() }}</strong>
+                <span>{{ activo.medicion.fecha + 'T00:00' | date: 'dd/MM/yyyy' }} · {{ activo.medicion.nombre_horario }} {{ activo.medicion.hora }}</span>
+                @if (rango(activo.medicion)) {
+                    <span>Límite {{ rango(activo.medicion) }}</span>
+                }
+                @if (activo.medicion.fuera_de_rango) {
+                    <span class="out-label"><mat-icon aria-hidden="true">warning</mat-icon> Fuera de límite</span>
+                }
+            </div>
+        }
+    }
+}

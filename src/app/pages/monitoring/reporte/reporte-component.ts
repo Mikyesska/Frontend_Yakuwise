@@ -1,0 +1,160 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { AppHttpError } from '../../../shared/interfaces/error-interface';
+import { PlantaResponse } from '../../../shared/interfaces/plantas-interface';
+import { SerieTendencia, Tendencias } from '../../../shared/interfaces/tendencias-interface';
+import { PlantasService } from '../../../shared/services/plantas.service';
+import { TendenciasService } from '../../../shared/services/tendencias.service';
+import { fechaIso } from '../../../shared/utils/grafico';
+import { formatRango } from '../../../shared/utils/medicion';
+import { TrendChartComponent } from './trend-chart/trend-chart-component';
+
+const CLAVE_PLANTA = 'reportes_planta';
+// Igual que en el servidor: más días no se leen en pantalla
+const DIAS_MAXIMO = 366;
+
+type Periodo = '7' | '30' | '90' | 'personalizado';
+
+function haceDias(dias: number): string {
+  const fecha = new Date();
+  fecha.setDate(fecha.getDate() - dias);
+  return fechaIso(fecha);
+}
+
+@Component({
+  selector: 'app-reporte-component',
+  imports: [DatePipe, RouterLink, MatButtonToggleModule, MatFormFieldModule, MatIconModule, MatProgressSpinnerModule, MatSelectModule, TrendChartComponent],
+  templateUrl: './reporte-component.html',
+  styleUrl: './reporte-component.scss',
+})
+
+export class ReporteComponent {
+  private readonly plantasService = inject(PlantasService);
+  private readonly tendenciasService = inject(TendenciasService);
+  private carga?: Subscription;
+
+  readonly hoy = fechaIso(new Date());
+  readonly plantas = signal<PlantaResponse[]>([]);
+  readonly plantasCargadas = signal<boolean>(false);
+  readonly planta = signal<number | null>(null);
+  readonly periodo = signal<Periodo>('30');
+  readonly desde = signal<string>(haceDias(29));
+  readonly hasta = signal<string>(this.hoy);
+  readonly datos = signal<Tendencias | null>(null);
+  readonly cargando = signal<boolean>(false);
+  readonly error = signal<string>('');
+  readonly punto = signal<number | null>(null);
+  readonly enTabla = signal<ReadonlySet<number>>(new Set());
+
+  readonly puntoActual = computed(() => {
+    const puntos = this.datos()?.puntos ?? [];
+    return puntos.find(p => p.id_punto_muestreo === this.punto()) ?? puntos.at(0) ?? null;
+  });
+
+  readonly errorFechas = computed(() => {
+    const desde = this.desde();
+    const hasta = this.hasta();
+    if (!desde || !hasta) return 'Elija las dos fechas.';
+    if (desde > hasta) return 'La fecha inicial no puede ser posterior a la final.';
+    const dias = (new Date(hasta).getTime() - new Date(desde).getTime()) / 86_400_000 + 1;
+    return dias > DIAS_MAXIMO ? `Elija un periodo de hasta ${DIAS_MAXIMO} días.` : '';
+  });
+
+  constructor() {
+    this.cargarPlantas();
+  }
+
+  cargarPlantas(): void {
+    this.error.set('');
+    this.plantasService.getPlantas({ estado: true, ordering: 'nombre_planta', page_size: 100 }).subscribe({
+      next: (response) => {
+        this.plantas.set(response.results);
+        const ultima = Number(localStorage.getItem(CLAVE_PLANTA));
+        const planta = response.results.find(p => p.id_planta === ultima) ?? response.results[0];
+        this.planta.set(planta?.id_planta ?? null);
+        this.plantasCargadas.set(true);
+        this.cargar();
+      },
+      error: (err: AppHttpError) => {
+        this.error.set(err.mensajeGeneral || 'Error al cargar las plantas.');
+        this.plantasCargadas.set(true);
+      },
+    });
+  }
+
+  elegirPlanta(id: number): void {
+    this.planta.set(id);
+    localStorage.setItem(CLAVE_PLANTA, String(id));
+    this.punto.set(null);
+    this.cargar();
+  }
+
+  elegirPeriodo(periodo: Periodo): void {
+    this.periodo.set(periodo);
+    if (periodo !== 'personalizado') {
+      this.desde.set(haceDias(Number(periodo) - 1));
+      this.hasta.set(this.hoy);
+      this.cargar();
+    }
+  }
+
+  elegirFecha(campo: 'desde' | 'hasta', valor: string): void {
+    this[campo].set(valor);
+    this.cargar();
+  }
+
+  cargar(): void {
+    const planta = this.planta();
+    if (planta === null || this.errorFechas()) return;
+    this.carga?.unsubscribe();
+    this.cargando.set(true);
+    this.error.set('');
+    this.carga = this.tendenciasService.getTendencias(planta, this.desde(), this.hasta()).subscribe({
+      next: (datos) => {
+        this.datos.set(datos);
+        // Se mantiene el punto elegido; si no está, el primero que tenga mediciones
+        const puntos = datos.puntos;
+        if (!puntos.some(p => p.id_punto_muestreo === this.punto())) {
+          const conDatos = puntos.find(p => p.parametros.some(s => s.mediciones.length > 0));
+          this.punto.set((conDatos ?? puntos[0])?.id_punto_muestreo ?? null);
+        }
+        this.cargando.set(false);
+      },
+      error: (err: AppHttpError) => {
+        this.error.set(err.mensajeGeneral || 'No se pudieron cargar las tendencias.');
+        this.cargando.set(false);
+      },
+    });
+  }
+
+  alternarTabla(serie: SerieTendencia): void {
+    const ids = new Set(this.enTabla());
+    if (!ids.delete(serie.id_parametro)) ids.add(serie.id_parametro);
+    this.enTabla.set(ids);
+  }
+
+  medicionesDe(idPunto: number): number {
+    const punto = this.datos()?.puntos.find(p => p.id_punto_muestreo === idPunto);
+    return punto?.parametros.reduce((total, s) => total + s.mediciones.length, 0) ?? 0;
+  }
+
+  textoLimite(serie: SerieTendencia): string {
+    const limite = serie.limite;
+    return limite ? formatRango(limite.limite_inferior, limite.limite_superior) : '';
+  }
+
+  tieneLimites(serie: SerieTendencia): boolean {
+    return serie.mediciones.some(m => m.limite_inferior !== null || m.limite_superior !== null);
+  }
+
+  rango(inferior: string | null, superior: string | null): string {
+    return formatRango(inferior, superior) || '—';
+  }
+}
