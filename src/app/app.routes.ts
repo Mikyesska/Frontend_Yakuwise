@@ -24,6 +24,7 @@ import { NormaComponent } from './pages/monitoring/norma/norma-component';
 import { MonitoreoComponent } from './pages/monitoring/monitoreo/monitoreo-component';
 import { AnormalidadComponent } from './pages/monitoring/anormalidad/anormalidad-component';
 import { ReporteComponent } from './pages/monitoring/reporte/reporte-component';
+import { CumplimientoComponent } from './pages/monitoring/cumplimiento/cumplimiento-component';
 import { ActividadComponent } from './pages/monitoring/actividad/actividad-component';
 import { TipoActividadComponent } from './pages/monitoring/tipo-actividad/tipo-actividad-component';
 import { PerfilComponent } from './pages/perfil/perfil-component';
@@ -145,6 +146,10 @@ export const routes: Routes = [
       {
         path:'monitoreo/reportes',
         component:ReporteComponent
+      },
+      {
+        path:'monitoreo/cumplimiento',
+        component:CumplimientoComponent
       },
       {
         path:'monitoreo/actividades',

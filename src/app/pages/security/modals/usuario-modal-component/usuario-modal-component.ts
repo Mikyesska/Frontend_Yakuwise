@@ -27,8 +27,12 @@ import { ProyectosService } from '../../../../shared/services/proyectos.service'
 import { PlantaResponse } from '../../../../shared/interfaces/plantas-interface';
 import { ProyectoResponse } from '../../../../shared/interfaces/proyectos-interface';
 
-// El rol que administra proyectos: solo el superadmin lo da
+// Roles a los que se asignan proyectos completos: Administrador los administra y
+// Gerencia solo los consulta. Administrador solo lo da el superadmin; Gerencia
+// también un administrador, con sus propios proyectos.
 const ROL_ADMINISTRADOR = 'ADMINISTRADOR';
+const ROL_GERENCIA = 'GERENCIA';
+const ROLES_CON_PROYECTOS = [ROL_ADMINISTRADOR, ROL_GERENCIA];
 
 @Component({
   selector: 'app-usuario-modal-component',
@@ -132,19 +136,31 @@ export class UsuarioModalComponent {
     ? this.roles()
     : this.roles().filter(rol => rol.nombre_rol !== ROL_ADMINISTRADOR));
 
-  private readonly idRolAdministrador = computed(() => {
-    const rol = this.roles().find(r => r.nombre_rol === ROL_ADMINISTRADOR);
+  private readonly idsRolesConProyectos = computed(() => this.roles()
+    .filter(r => ROLES_CON_PROYECTOS.includes(r.nombre_rol))
+    .map(r => r.id_rol ?? r.id));
+
+  private readonly idRolGerencia = computed(() => {
+    const rol = this.roles().find(r => r.nombre_rol === ROL_GERENCIA);
     return rol ? (rol.id_rol ?? rol.id) : undefined;
   });
 
-  /** Proyectos: solo para un administrador, y solo los asigna el superadmin. */
-  readonly muestraProyectos = computed(() =>
-    this.esSuperusuario && this.userModal().id_roles.includes(this.idRolAdministrador() ?? -1));
+  /** Gerencia sin superadmin: el administrador debe darle al menos uno de sus proyectos. */
+  readonly proyectosObligatorios = computed(() => !this.esSuperusuario
+    && this.userModal().id_roles.includes(this.idRolGerencia() ?? -1));
 
-  /** Plantas: para cualquier rol que no sea solo Administrador. */
+  /**
+   * Proyectos: para Administrador (los asigna el superadmin) o Gerencia (también un
+   * administrador, entre los proyectos que administra).
+   */
+  readonly muestraProyectos = computed(() => this.esSuperusuario
+    ? this.userModal().id_roles.some(id => this.idsRolesConProyectos().includes(id))
+    : this.proyectosObligatorios());
+
+  /** Plantas: para cualquier otro rol (supervisor, operador, cliente…). */
   readonly muestraPlantas = computed(() => {
     const ids = this.userModal().id_roles;
-    return ids.length === 0 || ids.some(id => id !== this.idRolAdministrador());
+    return ids.length === 0 || ids.some(id => !this.idsRolesConProyectos().includes(id));
   });
 
   readonly plantasPorProyecto = computed(() => {
@@ -230,18 +246,17 @@ export class UsuarioModalComponent {
     });
   }
 
-  /** Plantas que puede asignar quien edita (las de sus proyectos) y, al superadmin, los proyectos. */
+  /** Plantas y proyectos que puede asignar quien edita. */
   private loadAcceso(): void {
     this.plantasService.getPlantas({ page_size: 100, ordering: 'proyecto__nombre_proyecto' }).subscribe({
       next: (response) => this.plantas.set(response.results),
       error: (err) => console.error('Error al cargar plantas:', err)
     });
-    if (this.esSuperusuario) {
-      this.proyectosService.getProyectos({ page_size: 100, ordering: 'nombre_proyecto' }).subscribe({
-        next: (response) => this.proyectos.set(response.results),
-        error: (err) => console.error('Error al cargar proyectos:', err)
-      });
-    }
+    // Al superadmin, todos; a un administrador, los suyos (para dar Gerencia)
+    this.proyectosService.getProyectos({ page_size: 100, ordering: 'nombre_proyecto' }).subscribe({
+      next: (response) => this.proyectos.set(response.results),
+      error: (err) => console.error('Error al cargar proyectos:', err)
+    });
   }
 
   private loadTiposDocumento(): void {
@@ -270,9 +285,7 @@ export class UsuarioModalComponent {
       id_roles: userData.id_roles || [],
       // Lo que no corresponde al rol elegido se envía vacío para quitarlo
       id_plantas: this.muestraPlantas() ? this.userModal().id_plantas : [],
-      ...(this.esSuperusuario && {
-        id_proyectos: this.muestraProyectos() ? this.userModal().id_proyectos : []
-      })
+      id_proyectos: this.muestraProyectos() ? this.userModal().id_proyectos : []
     };
   }
 

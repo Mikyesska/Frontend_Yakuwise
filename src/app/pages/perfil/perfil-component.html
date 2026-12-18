@@ -155,7 +155,7 @@
                             <p class="empty">Como superadministrador tiene acceso a todos los proyectos y plantas.</p>
                         } @else {
                             @if (p.proyectos.length) {
-                                <p class="sub-title">Proyectos que administra</p>
+                                <p class="sub-title">Proyectos asignados</p>
                                 <ul class="access-list">
                                     @for (proyecto of p.proyectos; track proyecto.id_proyecto) {
                                         <li><mat-icon aria-hidden="true">folder</mat-icon>{{ proyecto.nombre_proyecto }}</li>
@@ -172,8 +172,10 @@
                                         </li>
                                     }
                                 </ul>
-                            } @else {
+                            } @else if (!p.proyectos.length) {
                                 <p class="empty">No tiene plantas asignadas.</p>
+                            } @else {
+                                <p class="empty">Ve todas las plantas de sus proyectos.</p>
                             }
                         }
                     </div>

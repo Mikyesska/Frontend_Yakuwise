@@ -1,0 +1,203 @@
+@use 'abstracts/variables' as v;
+
+// Comparte con Reportes los estilos de filtros, tarjetas y tablas
+$bueno: hsl(145, 55%, 32%);
+$regular: hsl(36, 90%, 38%);
+$bajo: hsl(0, 65%, 45%);
+
+@mixin por-nivel($propiedad) {
+    &[data-nivel='bueno'] { #{$propiedad}: $bueno; }
+    &[data-nivel='regular'] { #{$propiedad}: $regular; }
+    &[data-nivel='bajo'] { #{$propiedad}: $bajo; }
+    &[data-nivel='sin-datos'] { #{$propiedad}: v.$gray-500; }
+}
+
+.view-switch {
+    margin-bottom: 1rem;
+
+    mat-icon {
+        margin-right: 0.35rem;
+        font-size: 1.15rem;
+        width: 1.15rem;
+        height: 1.15rem;
+        vertical-align: -0.2rem;
+    }
+}
+
+.compliance {
+    display: grid;
+    gap: 1rem;
+    transition: opacity 0.15s;
+
+    &.refreshing {
+        opacity: 0.5;
+    }
+}
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.kpi {
+    padding: 0.85rem 1rem;
+    border: 1px solid v.$gray-200;
+    border-left: 4px solid v.$gray-400;
+    border-radius: 0.5rem;
+    background: v.$white;
+    @include por-nivel(border-left-color);
+
+    dt {
+        font-size: 0.8rem;
+        color: v.$gray-500;
+    }
+
+    dd {
+        margin: 0.15rem 0 0;
+        font-size: 1.6rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: v.$text-color;
+    }
+
+    small {
+        font-size: 0.75rem;
+        color: v.$gray-500;
+    }
+}
+
+.kpi-link {
+    color: hsl(207, 86%, 33%);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.kpi-main dd {
+    font-size: 2rem;
+}
+
+.kpi-main {
+    &[data-nivel='bueno'] dd { color: $bueno; }
+    &[data-nivel='regular'] dd { color: $regular; }
+    &[data-nivel='bajo'] dd { color: $bajo; }
+}
+
+.project {
+    display: grid;
+    gap: 0.75rem;
+
+    .table-wrap {
+        max-height: none;
+    }
+}
+
+.project-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    h3 {
+        margin: 0;
+        font-size: 1.05rem;
+    }
+
+    small {
+        color: v.$gray-500;
+    }
+}
+
+.badge {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: v.$white;
+    white-space: nowrap;
+    @include por-nivel(background);
+}
+
+.plants-table {
+    td {
+        vertical-align: middle;
+    }
+
+    .sub {
+        display: block;
+        font-size: 0.75rem;
+        color: v.$gray-500;
+    }
+
+    .actions {
+        text-align: right;
+    }
+}
+
+.meter-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 11rem;
+}
+
+.meter {
+    flex: 1;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: v.$gray-200;
+    overflow: hidden;
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+    }
+
+    &[data-nivel='bueno'] span { background: $bueno; }
+    &[data-nivel='regular'] span { background: $regular; }
+    &[data-nivel='bajo'] span { background: $bajo; }
+}
+
+.meter-value {
+    min-width: 3.5rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.muted {
+    color: v.$gray-500;
+}
+
+.critical {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+
+    .critical-title {
+        color: v.$gray-500;
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+        background: hsl(0, 70%, 95%);
+    }
+}

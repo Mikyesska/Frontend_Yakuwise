@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -39,6 +39,8 @@ function haceDias(dias: number): string {
 export class ReporteComponent {
   private readonly plantasService = inject(PlantasService);
   private readonly tendenciasService = inject(TendenciasService);
+  /** ?planta=&desde=&hasta= al llegar desde Cumplimiento. */
+  private readonly consulta = inject(ActivatedRoute).snapshot.queryParamMap;
   private carga?: Subscription;
 
   readonly hoy = fechaIso(new Date());
@@ -71,6 +73,13 @@ export class ReporteComponent {
   });
 
   constructor() {
+    const desde = this.consulta.get('desde');
+    const hasta = this.consulta.get('hasta');
+    if (desde && hasta) {
+      this.periodo.set('personalizado');
+      this.desde.set(desde);
+      this.hasta.set(hasta);
+    }
     this.cargarPlantas();
   }
 
@@ -79,7 +88,7 @@ export class ReporteComponent {
     this.plantasService.getPlantas({ estado: true, ordering: 'nombre_planta', page_size: 100 }).subscribe({
       next: (response) => {
         this.plantas.set(response.results);
-        const ultima = Number(localStorage.getItem(CLAVE_PLANTA));
+        const ultima = Number(this.consulta.get('planta') ?? localStorage.getItem(CLAVE_PLANTA));
         const planta = response.results.find(p => p.id_planta === ultima) ?? response.results[0];
         this.planta.set(planta?.id_planta ?? null);
         this.plantasCargadas.set(true);

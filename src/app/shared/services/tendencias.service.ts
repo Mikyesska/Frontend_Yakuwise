@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiConfigService } from '../../core/services/api-config.service';
+import { Cumplimiento } from '../interfaces/cumplimiento-interface';
 import { Tendencias } from '../interfaces/tendencias-interface';
 
 @Injectable({
@@ -23,5 +24,11 @@ export class TendenciasService {
     let params = new HttpParams().set('planta', idPlanta).set('desde', desde).set('hasta', hasta);
     if (idPunto !== null) params = params.set('punto', idPunto);
     return this.http.get(`${this.apiConfig.tendenciasEndpoint()}excel/`, { params, responseType: 'blob' });
+  }
+
+  /** Cumplimiento consolidado de todos los proyectos y plantas que ve el usuario. */
+  getCumplimiento(desde: string, hasta: string): Observable<Cumplimiento> {
+    const params = new HttpParams().set('desde', desde).set('hasta', hasta);
+    return this.http.get<Cumplimiento>(this.apiConfig.cumplimientoEndpoint(), { params });
   }
 }

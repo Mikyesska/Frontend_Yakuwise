@@ -200,7 +200,7 @@
                 }
                 @if (muestraProyectos()) {
                     <div class="form-input-container">
-                        <label for="proyectos" class="label-input-container">Proyectos que administra:</label>
+                        <label for="proyectos" class="label-input-container" [class.required-field]="proyectosObligatorios()">Proyectos:</label>
                         <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
                             <mat-select id="proyectos" [formField]="userForm.id_proyectos" multiple placeholder="Seleccione proyectos">
                                 @for (proyecto of proyectos(); track proyecto.id_proyecto) {
