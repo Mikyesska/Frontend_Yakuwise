@@ -21,6 +21,14 @@ import { AppHttpError } from '../../../../shared/interfaces/error-interface';
 import { LetrasDirective } from '../../../../shared/directives/letras-directive';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { AuthService } from '../../../../core/services/auth.service';
+import { PlantasService } from '../../../../shared/services/plantas.service';
+import { ProyectosService } from '../../../../shared/services/proyectos.service';
+import { PlantaResponse } from '../../../../shared/interfaces/plantas-interface';
+import { ProyectoResponse } from '../../../../shared/interfaces/proyectos-interface';
+
+// El rol que administra proyectos: solo el superadmin lo da
+const ROL_ADMINISTRADOR = 'ADMINISTRADOR';
 
 @Component({
   selector: 'app-usuario-modal-component',
@@ -38,8 +46,14 @@ export class UsuarioModalComponent {
   private readonly usersService = inject(UsersService);
   public readonly errorService = inject(FormErrorService);
   private readonly alertService = inject(AlertService);
+  private readonly plantasService = inject(PlantasService);
+  private readonly proyectosService = inject(ProyectosService);
 
+  readonly esSuperusuario = inject(AuthService).esSuperusuario();
   readonly roles = signal<RoleResponse[]>([]);
+  readonly plantas = signal<PlantaResponse[]>([]);
+  readonly proyectos = signal<ProyectoResponse[]>([]);
+  readonly errorPlantas = signal<string>('');
   readonly tiposDocumento = signal<TipoDocumentoResponse[]>([]);
   readonly backendErrors = signal<Record<string, string[]>>({});
   readonly isEditMode = signal<boolean>(!!this.inputData?.id);
@@ -68,6 +82,8 @@ export class UsuarioModalComponent {
       email: '',
       state: 'Inactivo',
       id_roles: [],
+      id_proyectos: [],
+      id_plantas: [],
       name: '',
       roles_names: [],
       persona: {
@@ -91,6 +107,8 @@ export class UsuarioModalComponent {
       email: data.email,
       state: data.state,
       id_roles: data.id_roles || [],
+      id_proyectos: (data.proyectos ?? []).map(p => p.id_proyecto),
+      id_plantas: (data.plantas ?? []).map(p => p.id_planta),
       name: data.name || '',
       roles_names: data.roles_names || [],
       persona: {
@@ -109,6 +127,34 @@ export class UsuarioModalComponent {
 
   userModal = signal<UserFormData>(this.getInitialUserModal());
 
+  /** Un administrador no puede dar el rol Administrador. */
+  readonly rolesDisponibles = computed(() => this.esSuperusuario
+    ? this.roles()
+    : this.roles().filter(rol => rol.nombre_rol !== ROL_ADMINISTRADOR));
+
+  private readonly idRolAdministrador = computed(() => {
+    const rol = this.roles().find(r => r.nombre_rol === ROL_ADMINISTRADOR);
+    return rol ? (rol.id_rol ?? rol.id) : undefined;
+  });
+
+  /** Proyectos: solo para un administrador, y solo los asigna el superadmin. */
+  readonly muestraProyectos = computed(() =>
+    this.esSuperusuario && this.userModal().id_roles.includes(this.idRolAdministrador() ?? -1));
+
+  /** Plantas: para cualquier rol que no sea solo Administrador. */
+  readonly muestraPlantas = computed(() => {
+    const ids = this.userModal().id_roles;
+    return ids.length === 0 || ids.some(id => id !== this.idRolAdministrador());
+  });
+
+  readonly plantasPorProyecto = computed(() => {
+    const grupos = new Map<string, PlantaResponse[]>();
+    for (const planta of this.plantas()) {
+      grupos.set(planta.nombre_proyecto, [...(grupos.get(planta.nombre_proyecto) ?? []), planta]);
+    }
+    return [...grupos].map(([proyecto, plantas]) => ({ proyecto, plantas }));
+  });
+
   userForm = form(this.userModal, (fieldPath) => {
     this.setupDisabledFields(fieldPath);
     this.setupValidationRules(fieldPath);
@@ -120,6 +166,8 @@ export class UsuarioModalComponent {
     });
 
     disabled(fieldPath.id_roles, () => this.isReadOnly());
+    disabled(fieldPath.id_proyectos, () => this.isReadOnly());
+    disabled(fieldPath.id_plantas, () => this.isReadOnly());
     disabled(fieldPath.email, () => this.isReadOnly());
     disabled(fieldPath.state, () => this.isReadOnly());
   }
@@ -164,6 +212,12 @@ export class UsuarioModalComponent {
   constructor() {
     this.loadRoles();
     this.loadTiposDocumento();
+    this.loadAcceso();
+  }
+
+  /** Mensajes del servidor para un campo sin control propio en el formulario. */
+  erroresDe(campo: string): string[] {
+    return this.backendErrors()[campo] ?? [];
   }
 
   numeroDocError = this.errorService.createFieldTracker(this.userForm.persona.numero_documento, this.backendErrors, 'persona.numero_documento');
@@ -174,6 +228,20 @@ export class UsuarioModalComponent {
       next: (response) => this.roles.set(response.results),
       error: (err) => console.error('Error al cargar roles:', err)
     });
+  }
+
+  /** Plantas que puede asignar quien edita (las de sus proyectos) y, al superadmin, los proyectos. */
+  private loadAcceso(): void {
+    this.plantasService.getPlantas({ page_size: 100, ordering: 'proyecto__nombre_proyecto' }).subscribe({
+      next: (response) => this.plantas.set(response.results),
+      error: (err) => console.error('Error al cargar plantas:', err)
+    });
+    if (this.esSuperusuario) {
+      this.proyectosService.getProyectos({ page_size: 100, ordering: 'nombre_proyecto' }).subscribe({
+        next: (response) => this.proyectos.set(response.results),
+        error: (err) => console.error('Error al cargar proyectos:', err)
+      });
+    }
   }
 
   private loadTiposDocumento(): void {
@@ -199,7 +267,12 @@ export class UsuarioModalComponent {
         correo_personal: userData.persona.correo_personal,
         estado: userData.persona.estado
       },
-      id_roles: userData.id_roles || []
+      id_roles: userData.id_roles || [],
+      // Lo que no corresponde al rol elegido se envía vacío para quitarlo
+      id_plantas: this.muestraPlantas() ? this.userModal().id_plantas : [],
+      ...(this.esSuperusuario && {
+        id_proyectos: this.muestraProyectos() ? this.userModal().id_proyectos : []
+      })
     };
   }
 
@@ -209,7 +282,10 @@ export class UsuarioModalComponent {
 
     this.backendErrors.set({});
 
-    if (this.userForm().invalid()) {
+    this.errorPlantas.set(!this.esSuperusuario && !this.isEditMode() && this.userModal().id_plantas.length === 0
+      ? 'Asigne al menos una planta.'
+      : '');
+    if (this.userForm().invalid() || this.errorPlantas()) {
       this.markAllFieldsAsTouched();
       return;
     }
@@ -283,7 +359,9 @@ export class UsuarioModalComponent {
   
   private manejarErroresBackend(err: AppHttpError): void {
     this.isSaving.set(false);
-    this.alertService.error(err.mensajeGeneral || 'Ocurrió un error al procesar los datos.');
+    // Ej.: el documento ya es de un usuario de otro proyecto
+    const persona = (err.detalles as any)?.persona;
+    this.alertService.error(Array.isArray(persona) ? persona[0] : (err.mensajeGeneral || 'Ocurrió un error al procesar los datos.'));
 
     const erroresMapeados = this.mapBackendErrors(err.detalles);
     this.backendErrors.set(erroresMapeados);

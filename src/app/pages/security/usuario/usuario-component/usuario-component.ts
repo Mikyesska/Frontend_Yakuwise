@@ -33,7 +33,7 @@ export class UsuarioComponent {
   private readonly usersService = inject(UsersService);
   private readonly alertService = inject(AlertService);
 
-  private readonly DISPLAYED_COLUMNS = ['id', 'username', 'name', 'role', 'state', 'actions'];
+  private readonly DISPLAYED_COLUMNS = ['id', 'username', 'name', 'role', 'access', 'state', 'actions'];
   private readonly ESTADO_BUSQUEDA_PALABRAS = ['activo', 'inactivo', 'act', 'inac', 'ina', 'activ', 'inactiv'];
   private readonly ACTIVO_VARIACIONES = ['act', 'activ', 'activo'];
   private readonly INACTIVO_VARIACIONES = ['inac', 'ina', 'inactiv', 'inactivo'];
@@ -203,6 +203,8 @@ export class UsuarioComponent {
       name: apiResponse.persona.nombres + ' ' + apiResponse.persona.apellido_paterno + ' ' + apiResponse.persona.apellido_materno,
       id_roles: this.extractRoleIds(apiResponse.roles),
       roles_names: this.extractRoleNames(apiResponse.roles),
+      proyectos: apiResponse.proyectos ?? [],
+      plantas: apiResponse.plantas ?? [],
       persona: apiResponse.persona,
       bloqueado_hasta: apiResponse.bloqueado_hasta
     };

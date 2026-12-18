@@ -10,12 +10,27 @@ export interface PersonaData {
   estado: boolean;
 }
 
+export interface ProyectoAsignado {
+  id_proyecto: number;
+  nombre_proyecto: string;
+}
+
+export interface PlantaAsignada {
+  id_planta: number;
+  nombre_planta: string;
+  nombre_proyecto: string;
+}
+
 export interface UserData {
   id?: number;
   username?: string;
   email: string;
   state: string;
   id_roles?: number[];
+  /** Proyectos que administra (solo rol Administrador). */
+  proyectos?: ProyectoAsignado[];
+  /** Plantas en las que trabaja. */
+  plantas?: PlantaAsignada[];
   persona: PersonaData;
   name?: string;
   roles_names?: string[];
@@ -27,6 +42,8 @@ export interface UserFormData {
   email: string;
   state: string;
   id_roles: number[];
+  id_proyectos: number[];
+  id_plantas: number[];
   name: string;
   roles_names: string[];
   persona: PersonaData;
@@ -38,6 +55,8 @@ export interface CreateUserRequest {
   estado: boolean;
   persona: PersonaData;
   id_roles: number[];
+  id_proyectos?: number[];
+  id_plantas?: number[];
 }
 
 export interface UserResponse {
@@ -47,6 +66,8 @@ export interface UserResponse {
   estado: boolean;
   persona: PersonaData;
   roles: Array<{ id_rol: number; nombre_rol: string }>;
+  proyectos: ProyectoAsignado[];
+  plantas: PlantaAsignada[];
   bloqueado_hasta: string | null;
   fecha_creacion: string;
   fecha_modificacion: string;

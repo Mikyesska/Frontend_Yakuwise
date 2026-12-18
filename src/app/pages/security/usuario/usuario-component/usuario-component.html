@@ -64,6 +64,23 @@
                     </td>
                 </ng-container>
                 
+                <ng-container matColumnDef="access">
+                    <th mat-header-cell *matHeaderCellDef>Acceso</th>
+                    <td mat-cell *matCellDef="let element">
+                        <mat-chip-set aria-label="Proyectos y plantas">
+                            @for (proyecto of element.proyectos; track proyecto.id_proyecto) {
+                                <mat-chip>Proyecto {{ proyecto.nombre_proyecto }}</mat-chip>
+                            }
+                            @for (planta of element.plantas; track planta.id_planta) {
+                                <mat-chip>{{ planta.nombre_planta }}</mat-chip>
+                            }
+                        </mat-chip-set>
+                        @if (!element.proyectos.length && !element.plantas.length) {
+                            <span class="sin-acceso">Sin proyectos ni plantas</span>
+                        }
+                    </td>
+                </ng-container>
+
                 <ng-container matColumnDef="state">
                     <th mat-header-cell *matHeaderCellDef>Estado</th>
                     <td mat-cell *matCellDef="let element">

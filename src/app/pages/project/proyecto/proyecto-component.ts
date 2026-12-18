@@ -17,6 +17,7 @@ import { GetProyectosParams, ProyectoData, ProyectoResponse, ProyectosListRespon
 import { ProyectosService } from '../../../shared/services/proyectos.service';
 import { AlertService } from '../../../shared/services/alert.service';
 import { ProjectModalComponent } from '../modals/project/project-modal-component';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-proyecto-component',
@@ -29,6 +30,7 @@ export class ProyectoComponent {
   private readonly dialog = inject(MatDialog);
   private readonly proyectosService = inject(ProyectosService);
   private readonly alertService = inject(AlertService);
+  readonly esSuperusuario = inject(AuthService).esSuperusuario();
   private readonly DEFAULT_PAGE_SIZE = 5;
   private readonly DEFAULT_ORDERING = 'id_proyecto';
   private loadSubscription?: Subscription;

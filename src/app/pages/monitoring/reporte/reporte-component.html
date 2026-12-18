@@ -31,7 +31,7 @@
             @if (!plantasCargadas()) {
                 <div class="state-box"><mat-spinner diameter="36" /></div>
             } @else if (plantas().length === 0 && !error()) {
-                <div class="state-box"><p>No hay plantas activas.</p></div>
+                <div class="state-box"><p>No tiene plantas activas asignadas. Pida acceso al administrador de su proyecto.</p></div>
             } @else {
                 <div class="filters">
                     <mat-form-field appearance="outline" class="filter-plant" subscriptSizing="dynamic">

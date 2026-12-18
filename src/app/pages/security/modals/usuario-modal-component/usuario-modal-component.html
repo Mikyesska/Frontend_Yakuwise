@@ -172,7 +172,7 @@
                     <label for="rol" class="label-input-container required-field">Roles: </label>
                     <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
                         <mat-select id="rol" [formField]="userForm.id_roles" multiple>
-                            @for (role of roles(); track role.id_rol || role.id) {
+                            @for (role of rolesDisponibles(); track role.id_rol || role.id) {
                                 <mat-option [value]="role.id_rol || role.id">{{ role.nombre_rol }}</mat-option>
                             }
                         </mat-select>
@@ -190,6 +190,61 @@
                         </mat-error>
                     }
                 </div>
+                @for (mensaje of erroresDe('id_roles'); track mensaje) {
+                    <mat-error class="error-list-container">
+                        <div class="error-row">
+                            <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                            <span>{{ mensaje }}</span>
+                        </div>
+                    </mat-error>
+                }
+                @if (muestraProyectos()) {
+                    <div class="form-input-container">
+                        <label for="proyectos" class="label-input-container">Proyectos que administra:</label>
+                        <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                            <mat-select id="proyectos" [formField]="userForm.id_proyectos" multiple placeholder="Seleccione proyectos">
+                                @for (proyecto of proyectos(); track proyecto.id_proyecto) {
+                                    <mat-option [value]="proyecto.id_proyecto">{{ proyecto.nombre_proyecto }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                        @for (mensaje of erroresDe('id_proyectos'); track mensaje) {
+                            <mat-error class="error-list-container">
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ mensaje }}</span>
+                                </div>
+                            </mat-error>
+                        }
+                    </div>
+                }
+                @if (muestraPlantas()) {
+                    <div class="form-input-container">
+                        <label for="plantas" class="label-input-container" [class.required-field]="!esSuperusuario">Plantas:</label>
+                        <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                            <mat-select id="plantas" [formField]="userForm.id_plantas" multiple placeholder="Seleccione plantas"
+                                (selectionChange)="errorPlantas.set('')">
+                                @for (grupo of plantasPorProyecto(); track grupo.proyecto) {
+                                    <mat-optgroup [label]="grupo.proyecto">
+                                        @for (planta of grupo.plantas; track planta.id_planta) {
+                                            <mat-option [value]="planta.id_planta">
+                                                {{ planta.nombre_planta }}@if (!planta.estado) { (inactiva) }
+                                            </mat-option>
+                                        }
+                                    </mat-optgroup>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                        @for (mensaje of errorPlantas() ? [errorPlantas()] : erroresDe('id_plantas'); track mensaje) {
+                            <mat-error class="error-list-container">
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ mensaje }}</span>
+                                </div>
+                            </mat-error>
+                        }
+                    </div>
+                }
                 <div class="form-input-container">
                     <label for="emailInstitucional" class="label-input-container required-field">Email Institucional: </label>
                     <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">

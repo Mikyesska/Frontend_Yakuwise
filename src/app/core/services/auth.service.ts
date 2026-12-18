@@ -67,6 +67,11 @@ export class AuthService {
     return parsedData;
   }
 
+  /** Hay que volver a iniciar sesión para que una sesión antigua lo traiga. */
+  esSuperusuario(): boolean {
+    return this.getUserData()?.es_superusuario === true;
+  }
+
   isLoggedIn(): boolean {
     return !!this.getToken();
   }

@@ -72,6 +72,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   // Verificar si el usuario tiene acceso a un menú basado en el rol seleccionado
   hasMenuAccess(menuRoles: { id_rol: number; nombre_rol: string }[] | undefined): boolean {
+    // El superadmin ve todos los menús, sea cual sea el rol elegido
+    if (this.userData?.es_superusuario) return true;
     if (!menuRoles || menuRoles.length === 0) return false;
     return menuRoles.some(role => role.id_rol === this.selectedRoleId);
   }

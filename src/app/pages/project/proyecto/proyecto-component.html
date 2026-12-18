@@ -16,10 +16,13 @@
         </div>
     </div>
     <div class="body-container">
-        <div class="buttons-container">
-            <app-button-component type="submit" label="Nuevo proyecto" icon="plus" color="primary"
-                (click)="openProjectModal()" onKeyPress />
-        </div>
+        <!-- Un proyecto nuevo se crea junto con quien lo administrará -->
+        @if (esSuperusuario) {
+            <div class="buttons-container">
+                <app-button-component type="submit" label="Nuevo proyecto" icon="plus" color="primary"
+                    (click)="openProjectModal()" onKeyPress />
+            </div>
+        }
         <mat-form-field appearance="outline" class="custom-search-field">
             <input matInput id="projectSearch" aria-label="Buscar proyecto" [ngModel]="searchTerm()"
                 (ngModelChange)="onSearchChange($event)" placeholder="Buscar proyecto" #input>
