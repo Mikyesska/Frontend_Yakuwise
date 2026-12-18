@@ -7,7 +7,7 @@
         <div class="form-input-container">
             <label for="login-user" class="label-input-container-login" >Usuario:</label>
             <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
-                <input id="login-user" matInput [formField]="loginForm.nombre_usuario"  [errorStateMatcher]="usuarioError.matcher" (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_usuario')" placeholder="yhuaman" soloLetrasPuntoUsuario>
+                <input id="login-user" matInput [formField]="loginForm.nombre_usuario"  [errorStateMatcher]="usuarioError.matcher" (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_usuario')" placeholder="Ingrese su usuario" autocomplete="username" soloLetrasPuntoUsuario>
                 <mat-icon matSuffix>account_circle</mat-icon>
             </mat-form-field>
             @if (usuarioError.mostrarErrores()) {
@@ -26,7 +26,7 @@
         <div class="form-input-container">
             <label for="login-pass" class="label-input-container-login" >Password:</label>
             <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
-                <input type="password" matInput [type]="hide() ? 'password' : 'text'" id="login-pass" [formField]="loginForm.password" [errorStateMatcher]="passwordError.matcher" autocomplete="current-password webauthn" placeholder="********" (input)="errorService.limpiarCampoBackend(backendErrors, 'password')">
+                <input type="password" matInput [type]="hide() ? 'password' : 'text'" id="login-pass" [formField]="loginForm.password" [errorStateMatcher]="passwordError.matcher" autocomplete="current-password webauthn" placeholder="Ingrese su contraseña" (input)="errorService.limpiarCampoBackend(backendErrors, 'password')">
                 <button type="button" matIconButton matSuffix [attr.aria-label]="'Ocultar contraseña'" [attr.aria-pressed]="hide()" (click)="tooglePasswordVisibility($event)">
                     <mat-icon>{{hide() ? 'visibility_off' : 'visibility'}}</mat-icon>
                 </button>

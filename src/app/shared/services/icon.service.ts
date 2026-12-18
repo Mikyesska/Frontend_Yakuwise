@@ -29,23 +29,4 @@ export class IconService {
       return `${this.basePath}/${iconFileName}.svg`;
     });
   };
-
-  // Método para registrar nuevos iconos dinámicamente
-  registerIcon(name: string, fileName: string): void {
-    this.iconsRegistry.update(registry => ({
-      ...registry,
-      [name]: fileName
-    }));
-  }
-
-  // Método para verificar si un icono existe
-  hasIcon(iconName: string): boolean {
-    return !!this.iconsRegistry()[iconName];
-  }
-
-  // Signals específicos para iconos comunes en alertas
-  errorIcon = computed(() => this.getIconPath('error')());
-  successIcon = computed(() => this.getIconPath('check')());
-  warningIcon = computed(() => this.getIconPath('error')()); // Reutilizamos error para advertencias
-  infoIcon = computed(() => this.getIconPath('user')()); // Reutilizamos user para info
 }

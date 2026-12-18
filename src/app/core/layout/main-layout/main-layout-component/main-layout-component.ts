@@ -4,8 +4,6 @@ import {MatPaginatorIntl, MatPaginatorModule} from '@angular/material/paginator'
 import { RouterOutlet } from '@angular/router';
 import { Subject } from 'rxjs';
 
-// import '@angular/localize/init';
-
 @Injectable()
 
 export class MyCustomPaginatorIntl implements MatPaginatorIntl {

@@ -85,30 +85,6 @@
             @include m.layout-flex(row, flex-end, flex-start, nowrap);
         }
 
-        .search-container {
-            align-self: stretch;
-            flex-shrink: 0;
-            @include m.layout-flex(column, flex-start, flex-start,nowrap);
-            padding: 0;
-            margin: 0;
-            
-            label {
-                padding: 0.5rem 0;
-                color: v.$primary-color;
-                font-size: 0.875rem;
-                font-weight: 600;
-                display: block;
-            }
-
-            .small-clear-btn {
-                &:hover {
-                    mat-icon {
-                        color: v.$white-color;
-                    }
-                }
-            }
-        }
-
         .btn-edit{
             background-color: transparent;
             border-style: none;

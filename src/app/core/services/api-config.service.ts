@@ -106,15 +106,4 @@ export class ApiConfigService {
 
   // Endpoint específico para la bitácora de actividades
   readonly actividadesEndpoint = signal(`${this.baseUrl()}/api/monitoreo/actividades/`);
-
-  
-  // Método para obtener la URL base
-  getBaseUrl(): string {
-    return this.baseUrl();
-  }
-
-  // Método para construir URLs completas
-  buildUrl(endpoint: string): string {
-    return `${this.baseUrl()}${endpoint}`;
-  }
 }

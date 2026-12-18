@@ -108,7 +108,6 @@ export class CustomerModal {
   customerAddressError = this.errorService.createFieldTracker(this.customerForm.direccion, this.backendErrors, 'direccion');
 
   onSave(event: Event){
-    console.log("Saving customer...");
     event.preventDefault();
     if (this.isReadOnly()) return;
     this.backendErrors.set({});

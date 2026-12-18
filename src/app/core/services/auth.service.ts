@@ -101,11 +101,6 @@ export class AuthService {
     return roleId ? Number.parseInt(roleId, 10) : null;
   }
 
-  clearSelectedRole(): void {
-    localStorage.removeItem(this.SELECTED_ROLE_KEY);
-    this.selectedRoleSubject.next(null);
-  }
-
   getDefaultRole(userData: LoginResponse['data']): number {
     if (userData.roles && userData.roles.length > 0) {
       const adminRole = userData.roles.find(role => role.nombre_rol === 'ADMINISTRADOR');

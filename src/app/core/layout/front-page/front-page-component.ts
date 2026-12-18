@@ -20,9 +20,8 @@ export class FrontPageComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.video.nativeElement.muted = true;
-    this.video.nativeElement.play().catch(err => {
-      console.log("El autoplay fue bloqueado, esperando interacción.");
-    });
+    // Si el navegador bloquea el autoplay, el video espera a que la persona interactúe
+    this.video.nativeElement.play().catch(() => undefined);
   }
 
   toggleAudio() {
