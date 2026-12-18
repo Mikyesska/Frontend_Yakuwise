@@ -41,6 +41,9 @@ export class ApiConfigService {
   // Endpoint específico para obtener datos del usuario actual
   readonly currentUserEndpoint = signal(`${this.baseUrl()}/security/me/`);
 
+  // Endpoint específico para el perfil de quien inició sesión
+  readonly perfilEndpoint = signal(`${this.baseUrl()}/security/perfil/`);
+
   // Endpoint específico para rol-menus
   readonly rolMenusEndpoint = signal(`${this.baseUrl()}/security/rol-menus/`);
 

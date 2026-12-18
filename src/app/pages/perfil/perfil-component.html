@@ -1,0 +1,260 @@
+<section class="container">
+    <div class="title-container">
+        <div class="title-body">
+            <p class="title">Mi perfil</p>
+        </div>
+        <div class="menu-route">
+            <svg class="icon-home" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" routerLink="/home/welcome/">
+                <path fill="currentColor"
+                    d="M261.56 101.28a8 8 0 0 0-11.06 0L66.4 277.15a8 8 0 0 0-2.47 5.79L63.9 448a32 32 0 0 0 32 32H192a16 16 0 0 0 16-16V328a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8v136a16 16 0 0 0 16 16h96.06a32 32 0 0 0 32-32V282.94a8 8 0 0 0-2.47-5.79Z" />
+                <path fill="currentColor"
+                    d="m490.91 244.15l-74.8-71.56V64a16 16 0 0 0-16-16h-48a16 16 0 0 0-16 16v32l-57.92-55.38C272.77 35.14 264.71 32 256 32c-8.68 0-16.72 3.14-22.14 8.63l-212.7 203.5c-6.22 6-7 15.87-1.34 22.37A16 16 0 0 0 43 267.56L250.5 69.28a8 8 0 0 1 11.06 0l207.52 198.28a16 16 0 0 0 22.59-.44c6.14-6.36 5.63-16.86-.76-22.97" />
+            </svg>
+            &nbsp;&nbsp;
+            <p class="module">Cuenta&nbsp;</p>
+            <p>/ Mi perfil</p>
+        </div>
+    </div>
+
+    <div class="body-container">
+        <div class="profile-page">
+            @if (cargando()) {
+                <div class="state-box"><mat-spinner diameter="36" /></div>
+            } @else if (error()) {
+                <div class="state-box">
+                    <p>{{ error() }}</p>
+                    <button type="button" mat-stroked-button (click)="cargar()">Reintentar</button>
+                </div>
+            } @else if (perfil(); as p) {
+                <!-- Encabezado -->
+                <div class="card profile-header">
+                    <div class="avatar-box">
+                        <div class="avatar" [class.loading]="subiendoFoto()">
+                            @if (fotoVisible(); as foto) {
+                                <img [src]="foto" alt="Foto de perfil" (error)="fotoFallida.set(true)">
+                            } @else {
+                                <span aria-hidden="true">{{ iniciales() }}</span>
+                            }
+                            @if (subiendoFoto()) {
+                                <div class="avatar-overlay"><mat-spinner diameter="28" /></div>
+                            }
+                        </div>
+                        <input #fotoInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="elegirFoto($event)">
+                    </div>
+                    <div class="identity">
+                        <h2>{{ p.nombre_completo | titlecase }}</h2>
+                        <p class="username"><mat-icon aria-hidden="true">alternate_email</mat-icon>{{ p.nombre_usuario }}</p>
+                        <div class="photo-actions">
+                            <button type="button" mat-button [disabled]="subiendoFoto()" (click)="fotoInput.click()">
+                                <mat-icon>photo_camera</mat-icon>{{ p.foto ? 'Cambiar foto' : 'Subir foto' }}
+                            </button>
+                            @if (p.foto) {
+                                <button type="button" mat-button class="btn-remove" [disabled]="subiendoFoto()" (click)="quitarFoto()">
+                                    <mat-icon>delete</mat-icon>Quitar
+                                </button>
+                            }
+                        </div>
+                    </div>
+                    <div class="roles">
+                        <p class="sub-title">Roles</p>
+                        <mat-chip-set aria-label="Roles">
+                            @if (p.es_superusuario) {
+                                <mat-chip class="chip-super">Superadministrador</mat-chip>
+                            }
+                            @for (rol of p.roles; track rol.id_rol) {
+                                <mat-chip>{{ rol.nombre_rol | titlecase }}</mat-chip>
+                            }
+                        </mat-chip-set>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <!-- Datos personales: solo lectura -->
+                    <div class="card">
+                        <h3><mat-icon aria-hidden="true">badge</mat-icon>Datos personales</h3>
+                        <dl class="data-list">
+                            @if (tienePersona()) {
+                                <div><dt>Documento</dt><dd>{{ p.tipo_documento }} {{ p.numero_documento }}</dd></div>
+                                <div><dt>Nombres</dt><dd>{{ p.nombres | titlecase }}</dd></div>
+                                <div><dt>Apellidos</dt><dd>{{ p.apellido_paterno + ' ' + (p.apellido_materno ?? '') | titlecase }}</dd></div>
+                                <div><dt>Género</dt><dd>{{ genero() }}</dd></div>
+                            }
+                            <div><dt>Correo institucional</dt><dd>{{ p.email_institucional || '—' }}</dd></div>
+                            <div><dt>Último acceso</dt><dd>{{ p.last_login ? (p.last_login | date: 'dd/MM/yyyy HH:mm') : '—' }}</dd></div>
+                            <div><dt>Usuario desde</dt><dd>{{ p.fecha_creacion | date: 'dd/MM/yyyy' }}</dd></div>
+                        </dl>
+                        <p class="hint">
+                            <mat-icon aria-hidden="true">info</mat-icon>
+                            Si algún dato es incorrecto, pida al administrador de su proyecto que lo corrija.
+                        </p>
+                    </div>
+
+                    <!-- Contacto: editable -->
+                    <form class="card" (submit)="guardarContacto($event)">
+                        <h3><mat-icon aria-hidden="true">contact_phone</mat-icon>Datos de contacto</h3>
+                        @if (tienePersona()) {
+                            <div class="form-input-container">
+                                <label for="perfil-telefono" class="label-input-container">Teléfono:</label>
+                                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                                    <mat-icon matPrefix>phone</mat-icon>
+                                    <input matInput id="perfil-telefono" inputmode="numeric" soloNumeros autocomplete="tel"
+                                        [formField]="contactoForm.telefono" [errorStateMatcher]="telefonoError.matcher"
+                                        (input)="errorService.limpiarCampoBackend(contactoErrors, 'telefono')"
+                                        placeholder="987654321">
+                                </mat-form-field>
+                                @if (telefonoError.mostrarErrores()) {
+                                    <mat-error class="error-list-container"><div class="error-list">
+                                        @for (e of telefonoError.errores(); track e.kind) {
+                                            <div class="error-row">
+                                                <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                                <span>{{ e.message }}</span>
+                                            </div>
+                                        }
+                                    </div></mat-error>
+                                }
+                            </div>
+                            <div class="form-input-container">
+                                <label for="perfil-correo" class="label-input-container">Correo personal:</label>
+                                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                                    <mat-icon matPrefix>mail</mat-icon>
+                                    <input matInput id="perfil-correo" type="email" autocomplete="email"
+                                        [formField]="contactoForm.correo_personal" [errorStateMatcher]="correoError.matcher"
+                                        (input)="errorService.limpiarCampoBackend(contactoErrors, 'correo_personal')"
+                                        placeholder="nombre@correo.com">
+                                </mat-form-field>
+                                @if (correoError.mostrarErrores()) {
+                                    <mat-error class="error-list-container"><div class="error-list">
+                                        @for (e of correoError.errores(); track e.kind) {
+                                            <div class="error-row">
+                                                <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                                <span>{{ e.message }}</span>
+                                            </div>
+                                        }
+                                    </div></mat-error>
+                                }
+                            </div>
+                            <p class="hint">
+                                <mat-icon aria-hidden="true">mail</mat-icon>
+                                Al correo personal le llegan las contraseñas restablecidas.
+                            </p>
+                            <div class="actions">
+                                <button type="button" mat-stroked-button [disabled]="!contactoCambiado() || guardandoContacto()" (click)="descartarContacto()">Descartar</button>
+                                <button type="submit" mat-flat-button [disabled]="!contactoCambiado() || guardandoContacto()">
+                                    {{ guardandoContacto() ? 'Guardando...' : 'Guardar cambios' }}
+                                </button>
+                            </div>
+                        } @else {
+                            <p class="empty">Esta cuenta no tiene datos personales registrados.</p>
+                        }
+                    </form>
+
+                    <!-- Accesos -->
+                    <div class="card">
+                        <h3><mat-icon aria-hidden="true">factory</mat-icon>Mis accesos</h3>
+                        @if (p.es_superusuario) {
+                            <p class="empty">Como superadministrador tiene acceso a todos los proyectos y plantas.</p>
+                        } @else {
+                            @if (p.proyectos.length) {
+                                <p class="sub-title">Proyectos que administra</p>
+                                <ul class="access-list">
+                                    @for (proyecto of p.proyectos; track proyecto.id_proyecto) {
+                                        <li><mat-icon aria-hidden="true">folder</mat-icon>{{ proyecto.nombre_proyecto }}</li>
+                                    }
+                                </ul>
+                            }
+                            <p class="sub-title">Plantas asignadas</p>
+                            @if (p.plantas.length) {
+                                <ul class="access-list">
+                                    @for (planta of p.plantas; track planta.id_planta) {
+                                        <li>
+                                            <mat-icon aria-hidden="true">water_drop</mat-icon>
+                                            <span>{{ planta.nombre_planta }}<small>{{ planta.nombre_proyecto }}</small></span>
+                                        </li>
+                                    }
+                                </ul>
+                            } @else {
+                                <p class="empty">No tiene plantas asignadas.</p>
+                            }
+                        }
+                    </div>
+
+                    <!-- Contraseña -->
+                    <form class="card" (submit)="cambiarPassword($event)">
+                        <h3><mat-icon aria-hidden="true">lock</mat-icon>Cambiar contraseña</h3>
+                        <div class="form-input-container">
+                            <label for="perfil-pass-actual" class="label-input-container required-field">Contraseña actual:</label>
+                            <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                                <input matInput id="perfil-pass-actual" autocomplete="current-password"
+                                    [type]="hideActual() ? 'password' : 'text'"
+                                    [formField]="passwordForm.password_actual" [errorStateMatcher]="actualError.matcher"
+                                    (input)="errorService.limpiarCampoBackend(passwordErrors, 'password_actual')">
+                                <button type="button" matIconButton matSuffix aria-label="Mostrar contraseña" [attr.aria-pressed]="!hideActual()" (click)="hideActual.set(!hideActual())">
+                                    <mat-icon>{{ hideActual() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                                </button>
+                            </mat-form-field>
+                            @if (actualError.mostrarErrores()) {
+                                <mat-error class="error-list-container"><div class="error-list">
+                                    @for (e of actualError.errores(); track e.kind) {
+                                        <div class="error-row">
+                                            <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                            <span>{{ e.message }}</span>
+                                        </div>
+                                    }
+                                </div></mat-error>
+                            }
+                        </div>
+                        <div class="form-input-container">
+                            <label for="perfil-pass-nueva" class="label-input-container required-field">Nueva contraseña:</label>
+                            <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                                <input matInput id="perfil-pass-nueva" autocomplete="new-password"
+                                    [type]="hideNueva() ? 'password' : 'text'"
+                                    [formField]="passwordForm.password_nueva" [errorStateMatcher]="nuevaError.matcher"
+                                    (input)="errorService.limpiarCampoBackend(passwordErrors, 'password_nueva')">
+                                <button type="button" matIconButton matSuffix aria-label="Mostrar contraseña" [attr.aria-pressed]="!hideNueva()" (click)="hideNueva.set(!hideNueva())">
+                                    <mat-icon>{{ hideNueva() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                                </button>
+                            </mat-form-field>
+                            @if (nuevaError.mostrarErrores()) {
+                                <mat-error class="error-list-container"><div class="error-list">
+                                    @for (e of nuevaError.errores(); track e.kind) {
+                                        <div class="error-row">
+                                            <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                            <span>{{ e.message }}</span>
+                                        </div>
+                                    }
+                                </div></mat-error>
+                            }
+                        </div>
+                        <div class="form-input-container">
+                            <label for="perfil-pass-confirmacion" class="label-input-container required-field">Confirmar contraseña:</label>
+                            <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                                <input matInput id="perfil-pass-confirmacion" autocomplete="new-password"
+                                    [type]="hideConfirmacion() ? 'password' : 'text'"
+                                    [formField]="passwordForm.password_confirmacion" [errorStateMatcher]="confirmacionError.matcher"
+                                    (input)="errorService.limpiarCampoBackend(passwordErrors, 'password_confirmacion')">
+                                <button type="button" matIconButton matSuffix aria-label="Mostrar contraseña" [attr.aria-pressed]="!hideConfirmacion()" (click)="hideConfirmacion.set(!hideConfirmacion())">
+                                    <mat-icon>{{ hideConfirmacion() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                                </button>
+                            </mat-form-field>
+                            @if (confirmacionError.mostrarErrores()) {
+                                <mat-error class="error-list-container"><div class="error-list">
+                                    @for (e of confirmacionError.errores(); track e.kind) {
+                                        <div class="error-row">
+                                            <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                            <span>{{ e.message }}</span>
+                                        </div>
+                                    }
+                                </div></mat-error>
+                            }
+                        </div>
+                        <div class="actions">
+                            <button type="submit" mat-flat-button [disabled]="guardandoPassword()">
+                                {{ guardandoPassword() ? 'Actualizando...' : 'Actualizar contraseña' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</section>

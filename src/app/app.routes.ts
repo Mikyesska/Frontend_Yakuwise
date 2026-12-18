@@ -26,6 +26,7 @@ import { AnormalidadComponent } from './pages/monitoring/anormalidad/anormalidad
 import { ReporteComponent } from './pages/monitoring/reporte/reporte-component';
 import { ActividadComponent } from './pages/monitoring/actividad/actividad-component';
 import { TipoActividadComponent } from './pages/monitoring/tipo-actividad/tipo-actividad-component';
+import { PerfilComponent } from './pages/perfil/perfil-component';
 import { FlujoPlantaComponent } from './pages/monitoring/flujo-planta/flujo-planta-component';
 
 export const routes: Routes = [
@@ -50,6 +51,10 @@ export const routes: Routes = [
       {
         path:'welcome',
         component:WelcomeComponent
+      },
+      {
+        path:'perfil',
+        component:PerfilComponent
       }
     ]
   },

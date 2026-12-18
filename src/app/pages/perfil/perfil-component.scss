@@ -1,0 +1,273 @@
+@use 'abstracts/variables' as v;
+@use 'abstracts/mixins' as m;
+
+$tinta-secundaria: #666666;
+$borde: hsl(208, 7%, 88%);
+
+// El body-container global es una columna flex con scroll propio: el contenido no debe encogerse
+.profile-page {
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 1rem;
+}
+
+.state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 3rem 1rem;
+    text-align: center;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid $borde;
+    border-radius: 0.75rem;
+    background: v.$white;
+
+    h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 0 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: v.$gray-900;
+
+        mat-icon {
+            color: v.$primary-color;
+        }
+    }
+}
+
+.profile-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(120deg, v.$light-primary-color, v.$white 70%);
+
+    .avatar-box {
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .avatar {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 6rem;
+        height: 6rem;
+        overflow: hidden;
+        border: 3px solid v.$white;
+        border-radius: 50%;
+        background: v.$primary-color;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        color: v.$white;
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .avatar-overlay {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .photo-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        margin-left: -0.75rem;
+
+        .btn-remove {
+            color: v.$cancelar-active-color;
+        }
+    }
+
+    .identity {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 0;
+
+        h2 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .username {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 0;
+        color: $tinta-secundaria;
+
+        mat-icon {
+            width: 1.1rem;
+            height: 1.1rem;
+            font-size: 1.1rem;
+        }
+    }
+
+    // A la derecha, aprovechando el ancho; en pantallas angostas baja debajo del nombre
+    .roles {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.35rem;
+        flex: 0 1 22rem;
+        min-width: 0;
+        margin-left: auto;
+
+        mat-chip-set ::ng-deep .mdc-evolution-chip-set__chips {
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 640px) {
+            flex-basis: 100%;
+            align-items: flex-start;
+
+            mat-chip-set ::ng-deep .mdc-evolution-chip-set__chips {
+                justify-content: flex-start;
+            }
+        }
+    }
+
+    .chip-super {
+        --mat-chip-label-text-color: #{v.$white};
+        --mdc-chip-label-text-color: #{v.$white};
+        --mat-chip-elevated-container-color: #{v.$important-color};
+        --mdc-chip-elevated-container-color: #{v.$important-color};
+    }
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+.data-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+
+    div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.55rem 0;
+        border-bottom: 1px solid v.$gray-200;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    dt {
+        color: $tinta-secundaria;
+        font-size: 0.9rem;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 500;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+}
+
+.hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0;
+    color: $tinta-secundaria;
+    font-size: 0.85rem;
+    line-height: 1.4;
+
+    mat-icon {
+        flex-shrink: 0;
+        width: 1.1rem;
+        height: 1.1rem;
+        font-size: 1.1rem;
+        color: v.$primary-color;
+    }
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.sub-title {
+    margin: 0.25rem 0 0;
+    color: $tinta-secundaria;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.access-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.5rem 0.6rem;
+        border-radius: 0.5rem;
+        background: v.$gray-100;
+
+        mat-icon {
+            flex-shrink: 0;
+            color: v.$primary-color;
+        }
+
+        span {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        small {
+            color: $tinta-secundaria;
+        }
+    }
+}
+
+.empty {
+    margin: 0;
+    color: $tinta-secundaria;
+}

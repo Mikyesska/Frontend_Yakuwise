@@ -30,6 +30,19 @@
             color: v.$primary-color;
         }
 
+        &.with-photo {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .user-photo {
+            display: block;
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
         &:hover {
             border: 1px solid v.$primary-color;
             background-color: v.$light-primary-color;
