@@ -26,6 +26,12 @@
 
     }
 
+    // Barras de desplazamiento delgadas y en celeste suave en toda la aplicación
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: v.$scrollbar-color transparent;
+    }
+
     body {
         margin: 0;
         padding: 0;
@@ -37,7 +43,7 @@
         @include mat.paginator-overrides(
             (
                 container-text-color : v.$dark-color,
-                container-background-color: v.$white-color,
+                container-background-color: v.$surface-color,
                 enabled-icon-color:v.$primary-color,
                 page-size-select-width: 3.875rem,
                 page-size-select-touch-target-height: 0.8125rem,
@@ -327,7 +333,7 @@
         }
         // Estilos de la tabla angular material
         @include mat.table-overrides((
-            background-color: v.$white-color,
+            background-color: v.$surface-color,
             row-item-outline-color:v.$light-primary-color,
             header-container-height: 2.5rem,
             row-item-container-height: 2.5rem,
@@ -453,7 +459,7 @@
             item-label-text-font: v.$primary-color,
             item-label-text-weight: 400,
             item-spacing: 8px,
-            item-label-text-line-height: 8px,
+            item-label-text-line-height: 1.25rem,
         ));
 
         .mat-mdc-menu-item {

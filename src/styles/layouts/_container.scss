@@ -2,7 +2,7 @@
 @use 'abstracts/mixins' as m;
 
 .container{
-    background-color: v.$light-primary-color;
+    background-color: v.$app-bg-color;
     width: calc(100vw - 2rem);
     height: calc(100vh - 5.5rem);
     filter: drop-shadow(0);
@@ -13,15 +13,17 @@
 
     @include m.respond-to(md) {
         width: calc(100vw - 18rem);
-        height: calc(100vh - 8rem);
+        height: calc(100vh - 5rem);
     }
 
+    // Recuadro del título más bajo: deja más alto para la tabla o el formulario
     .title-container {
-        background-color: v.$white-color;
+        background-color: v.$surface-color;
         border-radius: 0.5rem;
-        padding-block: 1rem;
+        padding-block: 0.6rem;
         padding-inline: 1.25rem;
         flex-shrink: 0;
+        gap: 0.4rem;
         @include m.layout-flex(column, center, flex-start, nowrap);
 
         .title-body{
@@ -30,16 +32,15 @@
             .title{
                 font-size: 1.25rem;
                 font-weight: 600;
-                padding-block: 0.5rem;
             }
         }
         
         .menu-route{
-            align-self: flex-end;
+            align-self: flex-start;
             @include m.layout-flex();
             border-radius: 1rem;
             background-color: v.$light-primary-color;
-            padding:0.75rem;
+            padding: 0.35rem 0.75rem;
 
             p{
                 font-size: 0.875rem;
@@ -59,7 +60,7 @@
         }
 
         @include m.respond-to(md) {
-            @include m.layout-flex(row, space-between, flex-start, nowrap);
+            @include m.layout-flex(row, space-between, center, nowrap);
 
             .menu-route{
                 align-self: center;
@@ -68,7 +69,7 @@
     } 
 
     .body-container{
-        background-color: v.$white-color;
+        background-color: v.$surface-color;
         border-radius: 0.5rem;
         padding-top: 0.5rem;
         padding-inline: 1.25rem;

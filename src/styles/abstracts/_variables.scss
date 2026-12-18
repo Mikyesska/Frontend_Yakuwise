@@ -76,6 +76,24 @@ $spacing:1.5em;
 $dark-color: #1a1b1f;
 $white-color: #ffffff;
 
+// Fondos de la aplicación: un gris azulado suave en lugar del blanco puro,
+// que cansa la vista en jornadas largas. Los textos y menús siguen igual.
+$app-bg-color: hsl(210, 24%, 91%);   // fondo detrás de los paneles
+$surface-color: hsl(210, 20%, 97%);  // paneles, tablas, encabezado y pie
+
+// Barra lateral en el celeste característico de yakuwise; la página abierta se
+// marca con una píldora clara para que se distinga sobre el celeste
+$sidebar-color: $primary-color;
+$sidebar-hover-color: hsla(0, 0%, 100%, 0.15);
+$sidebar-active-color: $white-color;
+$sidebar-active-text-color: $primary-active-color;
+$sidebar-divider-color: $primary-active-color;
+$sidebar-muted-color: hsla(0, 0%, 100%, 0.85);
+$header-border-color: hsl(210, 16%, 86%);
+$sidebar-scrollbar-color: hsla(0, 0%, 100%, 0.55);
+// Barras de desplazamiento del contenido: celeste suave, a juego con la marca
+$scrollbar-color: hsl(206, 45%, 78%);
+
 // Color de fuente
 $primary-font: $primary-color;
 $tertiary-font: $tertiary-color;

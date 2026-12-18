@@ -35,6 +35,7 @@
 
 .panel-header {
     display: flex;
+    min-height: 2.75rem;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -95,8 +96,10 @@
 }
 
 .empty {
-    padding: 1.25rem 1rem;
+    max-width: 18rem;
+    padding: 1rem;
     font-size: 0.9rem;
+    line-height: 1.4;
     color: v.$gray-500;
 }
 

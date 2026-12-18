@@ -4,9 +4,13 @@
 .header {
     height: 3rem;
     @include m.layout-flex(row, space-between, center, nowrap);
-    background-color: v.$white-color;
+    background-color: v.$surface-color;
     padding: 1.5rem;
-    border-bottom: 4px solid v.$primary-color;
+    // Línea fina y sombra suave en vez de la franja azul: se funde con el contenido
+    border-bottom: 1px solid v.$header-border-color;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    position: relative;
+    z-index: 3;
     backdrop-filter: blur(5px);
 
     .header-actions {
@@ -76,7 +80,6 @@
         @include m.respond-to(md) {
             display: flex;
         }
-
 
         .logo-icon {
             width: 1.5rem;
