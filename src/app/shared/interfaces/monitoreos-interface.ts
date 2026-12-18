@@ -1,3 +1,5 @@
+import { Foto } from './fotos-interface';
+
 /** Los valores viajan como texto para no perder decimales. */
 export interface JornadaLimite {
     limite_inferior: string | null;
@@ -18,6 +20,7 @@ export interface JornadaRegistro {
     fecha_monitoreo: string;
     corregido: boolean;
     puede_corregir: boolean;
+    foto: Foto | null;
 }
 
 export interface JornadaParametro {
@@ -57,6 +60,8 @@ export interface Jornada {
     hoy: string;
     se_puede_registrar: boolean;
     dias_registro_atrasado: number;
+    /** El proyecto de la planta permite adjuntar fotos a las mediciones. */
+    fotos_mediciones: boolean;
     horarios: JornadaHorario[];
 }
 
@@ -106,6 +111,7 @@ export interface MonitoreoResponse {
     observacion: string;
     usuario: string;
     correcciones: CorreccionMonitoreo[];
+    foto: Foto | null;
 }
 
 export interface MonitoreosListResponse {

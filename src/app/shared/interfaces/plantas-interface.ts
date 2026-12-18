@@ -31,6 +31,9 @@ export interface PlantaResponse {
     nombre_tipo_planta: string;
     proyecto: number;
     nombre_proyecto: string;
+    /** Servicios de fotos del proyecto de la planta. */
+    fotos_actividades: boolean;
+    fotos_mediciones: boolean;
     fecha_creacion: string;
     fecha_modificacion: string;
 }

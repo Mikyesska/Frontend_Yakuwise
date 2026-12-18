@@ -478,3 +478,27 @@ $mal-bg: hsl(357, 74%, 96%);
         }
     }
 }
+
+// Foto de la lectura: miniatura que abre el visor
+.photo-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: 0.5rem;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid v.$gray-200;
+    border-radius: 0.35rem;
+    background: v.$gray-100;
+    cursor: zoom-in;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.photo-spinner {
+    margin: 0 0.75rem;
+}

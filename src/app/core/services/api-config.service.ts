@@ -98,6 +98,12 @@ export class ApiConfigService {
   // Endpoint específico para los avisos del usuario
   readonly notificacionesEndpoint = signal(`${this.baseUrl()}/api/monitoreo/notificaciones/`);
 
+  // Endpoint específico para tipos de actividad
+  readonly tiposActividadEndpoint = signal(`${this.baseUrl()}/api/monitoreo/tipos-actividad/`);
+
+  // Endpoint específico para la bitácora de actividades
+  readonly actividadesEndpoint = signal(`${this.baseUrl()}/api/monitoreo/actividades/`);
+
   
   // Método para obtener la URL base
   getBaseUrl(): string {

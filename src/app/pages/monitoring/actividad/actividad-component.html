@@ -1,0 +1,115 @@
+<section class="container">
+    <div class="title-container">
+        <div class="title-body">
+            <p class="title">Bitácora de actividades</p>
+        </div>
+        <div class="menu-route">
+            <svg class="icon-home" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" routerLink="/home/welcome/">
+                <path fill="currentColor"
+                    d="M261.56 101.28a8 8 0 0 0-11.06 0L66.4 277.15a8 8 0 0 0-2.47 5.79L63.9 448a32 32 0 0 0 32 32H192a16 16 0 0 0 16-16V328a8 8 0 0 1 8-8h80a8 8 0 0 1 8 8v136a16 16 0 0 0 16 16h96.06a32 32 0 0 0 32-32V282.94a8 8 0 0 0-2.47-5.79Z" />
+                <path fill="currentColor"
+                    d="m490.91 244.15l-74.8-71.56V64a16 16 0 0 0-16-16h-48a16 16 0 0 0-16 16v32l-57.92-55.38C272.77 35.14 264.71 32 256 32c-8.68 0-16.72 3.14-22.14 8.63l-212.7 203.5c-6.22 6-7 15.87-1.34 22.37A16 16 0 0 0 43 267.56L250.5 69.28a8 8 0 0 1 11.06 0l207.52 198.28a16 16 0 0 0 22.59-.44c6.14-6.36 5.63-16.86-.76-22.97" />
+            </svg>
+            &nbsp;&nbsp;
+            <p class="module">Monitoreo&nbsp;</p>
+            <p>/ Actividades</p>
+        </div>
+    </div>
+
+    <div class="body-container">
+        <div class="activities-page">
+            @if (isLoading()) {
+                <div class="state-box"><mat-spinner diameter="36" /></div>
+            } @else if (loadError()) {
+                <div class="state-box">
+                    <p>{{ loadError() }}</p>
+                    <button type="button" mat-stroked-button (click)="loadPlantas()">Reintentar</button>
+                </div>
+            } @else if (selectedPlanta(); as idPlanta) {
+                <div class="toolbar">
+                    <mat-form-field appearance="outline" class="plant-select" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>factory</mat-icon>
+                        <mat-select aria-label="Planta" [value]="idPlanta" (selectionChange)="selectPlanta($event.value)">
+                            @for (p of plantas(); track p.id_planta) {
+                                <mat-option [value]="p.id_planta">{{ p.nombre_planta }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    <app-button-component class="new-button" label="Nueva actividad" icon="plus" color="primary" (click)="abrir()" />
+                </div>
+
+                <div class="filters">
+                    <label>Desde
+                        <input type="date" [value]="desde()" [max]="hasta()" (change)="desde.set($any($event.target).value); filtrar()">
+                    </label>
+                    <label>Hasta
+                        <input type="date" [value]="hasta()" [min]="desde()" (change)="hasta.set($any($event.target).value); filtrar()">
+                    </label>
+                    <label>Tipo
+                        <select [value]="tipo() ?? ''" (change)="tipo.set(+$any($event.target).value || null); filtrar()">
+                            <option value="">Todos</option>
+                            @for (t of tipos(); track t.id_tipo_actividad) {
+                                <option [value]="t.id_tipo_actividad">{{ t.nombre_tipo_actividad }}</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="filter-search">Buscar
+                        <input type="search" placeholder="Texto de la actividad" [value]="search()"
+                            (input)="buscar($any($event.target).value)">
+                    </label>
+                </div>
+
+                @if (listError()) {
+                    <p class="empty">{{ listError() }}</p>
+                } @else if (!loaded()) {
+                    <div class="state-box"><mat-spinner diameter="32" /></div>
+                } @else if (actividades().length === 0) {
+                    <div class="empty">
+                        <mat-icon>assignment</mat-icon>
+                        <p>{{ total() === 0 && !desde() && !hasta() && !tipo() && !search() ? 'Aún no hay actividades registradas en esta planta.' : 'No hay actividades con estos filtros.' }}</p>
+                    </div>
+                } @else {
+                    <ul class="activity-list">
+                        @for (a of actividades(); track a.id_actividad) {
+                            <li class="activity">
+                                <header class="activity-header">
+                                    <span class="activity-type">{{ a.nombre_tipo_actividad }}</span>
+                                    <span class="activity-date"><mat-icon>event</mat-icon>{{ a.fecha_actividad | date: 'dd/MM/yyyy' }}</span>
+                                </header>
+                                <p class="activity-text">{{ a.descripcion }}</p>
+                                @if (a.fotos.length) {
+                                    <div class="thumbs">
+                                        @for (f of a.fotos; track f.id_foto_actividad) {
+                                            <button type="button" class="thumb" [attr.aria-label]="'Ver foto ' + ($index + 1)"
+                                                (click)="verFotos(a, $index)">
+                                                <img [src]="f.miniatura" alt="" loading="lazy">
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                <footer class="activity-footer">
+                                    <span class="muted">{{ a.usuario || 'Usuario eliminado' }} · anotado el {{ a.fecha_registro | date: 'dd/MM/yyyy HH:mm' }}</span>
+                                    @if (a.puede_editar) {
+                                        <span class="actions">
+                                            <button type="button" mat-icon-button matTooltip="Editar" aria-label="Editar actividad" (click)="abrir(a)">
+                                                <mat-icon>edit</mat-icon>
+                                            </button>
+                                            <button type="button" mat-icon-button matTooltip="Eliminar" aria-label="Eliminar actividad" class="delete"
+                                                (click)="eliminar(a)">
+                                                <mat-icon>delete</mat-icon>
+                                            </button>
+                                        </span>
+                                    }
+                                </footer>
+                            </li>
+                        }
+                    </ul>
+                }
+                <mat-paginator [length]="total()" [pageSize]="pageSize()" [pageIndex]="pageIndex()" (page)="onPageChange($event)"
+                    showFirstLastButtons [pageSizeOptions]="[10, 20, 50]" />
+            } @else {
+                <div class="state-box"><p>No tiene plantas activas asignadas. Pida acceso al administrador de su proyecto.</p></div>
+            }
+        </div>
+    </div>
+</section>

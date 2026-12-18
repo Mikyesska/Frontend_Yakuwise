@@ -130,6 +130,21 @@
                         </div>
                         <div class="param-result">
                             <span class="result-value">{{ registro.valor }} <small>{{ p.unidad }}</small></span>
+                            @if (fotoEnCurso().has(registro.id_monitoreo)) {
+                                <mat-spinner class="photo-spinner" diameter="22" aria-label="Subiendo foto" />
+                            } @else if (registro.foto) {
+                                <button type="button" class="photo-thumb" [attr.aria-label]="'Ver foto de ' + p.nombre_parametro"
+                                    (click)="verFoto(p, registro)">
+                                    <img [src]="registro.foto.miniatura" alt="">
+                                </button>
+                            } @else if (jornada()!.fotos_mediciones && registro.puede_corregir) {
+                                <input #fotoLectura type="file" accept="image/*" capture="environment" hidden
+                                    (change)="subirFoto(registro, fotoLectura)">
+                                <button type="button" mat-icon-button [attr.aria-label]="'Adjuntar foto a ' + p.nombre_parametro"
+                                    (click)="fotoLectura.click()">
+                                    <mat-icon>add_a_photo</mat-icon>
+                                </button>
+                            }
                             @if (registro.puede_corregir) {
                                 <button type="button" mat-icon-button [attr.aria-label]="'Corregir ' + p.nombre_parametro"
                                     (click)="corregir(punto, p)">

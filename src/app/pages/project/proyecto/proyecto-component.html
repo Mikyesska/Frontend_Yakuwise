@@ -56,6 +56,19 @@
                         {{element.nombre_cliente}}
                     </td>
                 </ng-container>
+                <ng-container matColumnDef="fotos">
+                    <th mat-header-cell *matHeaderCellDef>Fotos</th>
+                    <td mat-cell *matCellDef="let element">
+                        @if (element.fotos_actividades || element.fotos_mediciones) {
+                            <span class="photo-services">
+                                @if (element.fotos_actividades) { <span class="photo-chip">Actividades</span> }
+                                @if (element.fotos_mediciones) { <span class="photo-chip">Mediciones</span> }
+                            </span>
+                        } @else {
+                            <span class="no-photos">Sin fotos</span>
+                        }
+                    </td>
+                </ng-container>
                 <ng-container matColumnDef="fecha_creacion">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha de creación</th>
                     <td mat-cell *matCellDef="let element">
@@ -92,7 +105,7 @@
                 <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
                 <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
                 <tr class="mat-row" *matNoDataRow>
-                    <td class="mat-cell" colspan="6">
+                    <td class="mat-cell" colspan="7">
                         @if (totalProjects() === 0 && !searchTerm()) {
                             <p class="no-data-message">No se encontraron proyectos en el sistema.</p>
                         }

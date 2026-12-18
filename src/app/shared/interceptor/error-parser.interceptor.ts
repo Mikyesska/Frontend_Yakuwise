@@ -49,7 +49,7 @@ function flattenDetalles(detalles: any): string[] {
 }
 
 function buildErrorResponse(err: HttpErrorResponse, body: any, mapaErrores: any) {
-  const mensajeGeneral = body?.error
+  const mensajeGeneral = body?.error || body?.detail
     || (mapaErrores ? 'Error de validación. Revisa los campos registrados.' : 'Ocurrió un problema inesperado en el servidor.');
   const detalles = mapaErrores ? flattenDetalles(mapaErrores) : [];
 

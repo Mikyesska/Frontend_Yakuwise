@@ -1,0 +1,113 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode ? 'Editar actividad' : 'Nueva actividad' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <p class="context"><mat-icon>factory</mat-icon> {{ data.planta.nombre_planta }}</p>
+    <form (submit)="onSave($event)" novalidate>
+        <div class="form-grid">
+            <div class="form-input-container">
+                <label for="tipoActividad" class="label-input-container required-field">Tipo de actividad:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <mat-select id="tipoActividad" placeholder="Seleccione" [value]="tipo()" [disabled]="isSaving()"
+                        (selectionChange)="elegirTipo($event.value)">
+                        @for (t of tipos; track t.id_tipo_actividad) {
+                            <mat-option [value]="t.id_tipo_actividad">{{ t.nombre_tipo_actividad }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                @if (errorDe('id_tipo_actividad'); as error) {
+                    <p class="message error" role="alert">{{ error }}</p>
+                } @else if (tipos.length === 0) {
+                    <p class="message error">No hay tipos de actividad activos. Pida que los registren en Tipos de actividad.</p>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="fechaActividad" class="label-input-container required-field">Fecha:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="fechaActividad" type="date" [min]="fechaMinima" [max]="data.hoy" [value]="fecha()"
+                        [disabled]="isSaving()" (change)="cambiar('fecha', $any($event.target).value)">
+                </mat-form-field>
+                @if (errorDe('fecha_actividad'); as error) {
+                    <p class="message error" role="alert">{{ error }}</p>
+                }
+            </div>
+        </div>
+
+        <div class="form-input-container">
+            <label for="descripcionActividad" class="label-input-container required-field">¿Qué se hizo?</label>
+            <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                <textarea matInput id="descripcionActividad" rows="3" maxlength="1000" [disabled]="isSaving()"
+                    placeholder="Ej. Se purgó el sedimentador primario durante 15 minutos"
+                    [value]="descripcion()" (input)="cambiar('descripcion', $any($event.target).value)"></textarea>
+            </mat-form-field>
+            @if (errorDe('descripcion'); as error) {
+                <p class="message error" role="alert">{{ error }}</p>
+            }
+        </div>
+
+        @if (muestraFotos) {
+            <fieldset class="photos">
+                <legend class="label-input-container" [class.required-field]="fotosActivas">
+                    Fotos <span class="count">({{ totalFotos() }} de {{ maximo }})</span>
+                </legend>
+                <div class="photo-grid">
+                    @for (foto of existentes; track foto.id_foto_actividad) {
+                        @let seQuita = aQuitar().has(foto.id_foto_actividad);
+                        <div class="photo" [class.removed]="seQuita">
+                            <img [src]="foto.miniatura" alt="Foto de la actividad">
+                            <button type="button" class="photo-action" [disabled]="isSaving()"
+                                [attr.aria-label]="seQuita ? 'Conservar foto' : 'Quitar foto'"
+                                [matTooltip]="seQuita ? 'Conservar' : 'Quitar'" (click)="alternarExistente(foto)">
+                                <mat-icon>{{ seQuita ? 'undo' : 'close' }}</mat-icon>
+                            </button>
+                            @if (seQuita) { <span class="photo-tag">Se quitará</span> }
+                        </div>
+                    }
+                    @for (foto of nuevas(); track foto.vista) {
+                        <div class="photo">
+                            <img [src]="foto.vista" alt="Foto nueva">
+                            <button type="button" class="photo-action" aria-label="Quitar foto" matTooltip="Quitar"
+                                [disabled]="isSaving()" (click)="quitarNueva($index)">
+                                <mat-icon>close</mat-icon>
+                            </button>
+                            <span class="photo-tag new">Nueva</span>
+                        </div>
+                    }
+                    @if (preparando()) {
+                        <div class="photo placeholder"><mat-icon>hourglass_top</mat-icon></div>
+                    }
+                </div>
+
+                @if (puedeAgregar()) {
+                    <div class="photo-buttons">
+                        <input #camara type="file" accept="image/*" capture="environment" hidden (change)="agregarFotos(camara)">
+                        <input #galeria type="file" accept="image/*" multiple hidden (change)="agregarFotos(galeria)">
+                        <button type="button" mat-stroked-button [disabled]="isSaving() || preparando()" (click)="camara.click()">
+                            <mat-icon>photo_camera</mat-icon> Tomar foto
+                        </button>
+                        <button type="button" mat-stroked-button [disabled]="isSaving() || preparando()" (click)="galeria.click()">
+                            <mat-icon>photo_library</mat-icon> Elegir fotos
+                        </button>
+                    </div>
+                } @else if (!fotosActivas) {
+                    <p class="hint">El proyecto ya no tiene activadas las fotos: puede quitar estas, pero no agregar otras.</p>
+                }
+                @if (errorDe('fotos'); as error) {
+                    <p class="message error" role="alert">{{ error }}</p>
+                } @else if (fotosActivas) {
+                    <p class="hint">Al menos una foto como evidencia. Se reducen antes de subir para gastar menos datos.</p>
+                }
+            </fieldset>
+        }
+
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving() || preparando()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>

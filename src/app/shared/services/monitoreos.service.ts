@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiConfigService } from '../../core/services/api-config.service';
+import { Foto } from '../interfaces/fotos-interface';
 import { CorregirMonitoreoRequest, GetMonitoreosParams, Jornada, MonitoreoResponse, MonitoreosListResponse, RegistrarMonitoreoRequest, RegistrarMonitoreoResponse } from '../interfaces/monitoreos-interface';
 
 @Injectable({
@@ -27,6 +28,16 @@ export class MonitoreosService {
 
   corregir(id: number, data: CorregirMonitoreoRequest): Observable<MonitoreoResponse> {
     return this.http.post<MonitoreoResponse>(`${this.apiConfig.monitoreosEndpoint()}${id}/corregir/`, data);
+  }
+
+  subirFoto(id: number, foto: File): Observable<{ foto: Foto | null }> {
+    const formulario = new FormData();
+    formulario.append('foto', foto, foto.name);
+    return this.http.post<{ foto: Foto | null }>(`${this.apiConfig.monitoreosEndpoint()}${id}/foto/`, formulario);
+  }
+
+  quitarFoto(id: number): Observable<{ foto: Foto | null }> {
+    return this.http.delete<{ foto: Foto | null }>(`${this.apiConfig.monitoreosEndpoint()}${id}/foto/`);
   }
 
   getMonitoreos(filtros: GetMonitoreosParams = {}): Observable<MonitoreosListResponse> {

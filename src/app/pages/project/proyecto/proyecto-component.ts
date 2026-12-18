@@ -42,7 +42,7 @@ export class ProyectoComponent {
   readonly pageIndex = signal<number>(1);
   readonly totalProjects = signal<number>(0);
 
-  readonly displayedColumns: string[] = ['id_proyecto', 'nombre_proyecto', 'nombre_cliente', 'fecha_creacion', 'estado', 'accion'];
+  readonly displayedColumns: string[] = ['id_proyecto', 'nombre_proyecto', 'nombre_cliente', 'fotos', 'fecha_creacion', 'estado', 'accion'];
 
   constructor() {
     this.loadProjects();
@@ -126,6 +126,8 @@ export class ProyectoComponent {
       estado: apiResponse.estado,
       id_cliente: apiResponse.id_cliente,
       nombre_cliente: apiResponse.nombre_cliente,
+      fotos_actividades: apiResponse.fotos_actividades,
+      fotos_mediciones: apiResponse.fotos_mediciones,
       fecha_creacion: apiResponse.fecha_creacion,
       fecha_modificacion: apiResponse.fecha_modificacion
     };

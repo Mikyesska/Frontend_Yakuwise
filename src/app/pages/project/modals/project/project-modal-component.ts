@@ -16,6 +16,7 @@ import { IconService } from '../../../../shared/services/icon.service';
 import { ClienteService } from '../../../../shared/services/cliente.service';
 import { ProyectosService } from '../../../../shared/services/proyectos.service';
 import { AlertService } from '../../../../shared';
+import { AuthService } from '../../../../core/services/auth.service';
 import { AppHttpError } from '../../../../shared/interfaces/error-interface';
 import { AlfanumericoDirective } from '../../../../shared/directives/alfanumerico-directive';
 
@@ -34,6 +35,8 @@ export class ProjectModalComponent {
   private readonly proyectosService = inject(ProyectosService);
   private readonly alertService = inject(AlertService);
   private readonly dialogRef = inject(MatDialogRef<ProjectModalComponent>);
+  /** Las fotos son un servicio adicional: solo el superadmin las activa. */
+  readonly esSuperusuario = inject(AuthService).esSuperusuario();
 
   readonly customers = signal<CustomerData[]>([]);
   readonly backendErrors = signal<Record<string, string[]>>({});
@@ -46,10 +49,14 @@ export class ProjectModalComponent {
       nombre_proyecto: this.data.nombre_proyecto || '',
       estado: this.data.estado ?? false,
       id_cliente: this.data.id_cliente,
+      fotos_actividades: this.data.fotos_actividades ?? false,
+      fotos_mediciones: this.data.fotos_mediciones ?? false,
     } : {
       nombre_proyecto: '',
       estado: true,
       id_cliente: 0,
+      fotos_actividades: false,
+      fotos_mediciones: false,
     }
   );
 
@@ -89,6 +96,10 @@ export class ProjectModalComponent {
       nombre_proyecto: this.projectModel().nombre_proyecto.trim().toUpperCase(),
       estado: this.projectModel().estado,
       id_cliente: this.projectModel().id_cliente,
+      ...(this.esSuperusuario && {
+        fotos_actividades: !!this.projectModel().fotos_actividades,
+        fotos_mediciones: !!this.projectModel().fotos_mediciones,
+      }),
     };
   }
 

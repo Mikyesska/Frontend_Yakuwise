@@ -7,10 +7,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { VisorFotosComponent, VisorFotosData, VisorFotosResultado } from '../../../../shared/components/visor-fotos/visor-fotos.component';
 import { AppHttpError } from '../../../../shared/interfaces/error-interface';
-import { Jornada, JornadaHorario, JornadaParametro, JornadaPunto } from '../../../../shared/interfaces/monitoreos-interface';
+import { Jornada, JornadaHorario, JornadaParametro, JornadaPunto, JornadaRegistro } from '../../../../shared/interfaces/monitoreos-interface';
 import { AlertService } from '../../../../shared/services/alert.service';
 import { MonitoreosService } from '../../../../shared/services/monitoreos.service';
+import { reducirFoto } from '../../../../shared/utils/fotos';
 import { EvaluacionMedicion, evaluarMedicion, formatRango } from '../../../../shared/utils/medicion';
 import { CorrectMeasurementModalComponent } from '../../modals/correct-measurement/correct-measurement-modal-component';
 
@@ -57,6 +59,8 @@ export class RegistroDiaComponent {
   readonly borradores = signal<Borradores>({});
   readonly notasAbiertas = signal<ReadonlySet<number>>(new Set());
   readonly erroresServidor = signal<Record<number, string>>({});
+  /** Mediciones cuya foto se está subiendo o quitando. */
+  readonly fotoEnCurso = signal<ReadonlySet<number>>(new Set());
   /** null = hoy, según el servidor. */
   private readonly fecha = signal<string | null>(null);
 
@@ -374,6 +378,65 @@ export class RegistroDiaComponent {
       panelClass: 'custom-responsive-modal-correct-measurement',
     }).afterClosed().subscribe(corregido => {
       if (corregido) this.load();
+    });
+  }
+
+  // ---------- Foto de la lectura (si el proyecto lo tiene activado)
+  async subirFoto(registro: JornadaRegistro, input: HTMLInputElement): Promise<void> {
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo) return;
+    this.marcarFoto(registro.id_monitoreo, true);
+    const foto = await reducirFoto(archivo);
+    this.monitoreosService.subirFoto(registro.id_monitoreo, foto).subscribe({
+      next: () => {
+        this.marcarFoto(registro.id_monitoreo, false);
+        this.alertService.success('Foto adjuntada.', 2000);
+        this.load();
+      },
+      error: (err: AppHttpError) => {
+        this.marcarFoto(registro.id_monitoreo, false);
+        this.alertService.error(err.status === 0
+          ? 'Sin conexión. Vuelva a intentar cuando tenga señal.'
+          : err.mensajeGeneral || 'No se pudo subir la foto.', 6000);
+      }
+    });
+  }
+
+  verFoto(parametro: JornadaParametro, registro: JornadaRegistro): void {
+    if (!registro.foto) return;
+    this.dialog.open<VisorFotosComponent, VisorFotosData, VisorFotosResultado>(VisorFotosComponent, {
+      data: {
+        titulo: `${parametro.nombre_parametro}: ${registro.valor} ${parametro.unidad}`,
+        fotos: [registro.foto],
+        puedeQuitar: registro.puede_corregir,
+      },
+      panelClass: 'custom-responsive-modal-photos',
+    }).afterClosed().subscribe(resultado => {
+      if (resultado) this.quitarFoto(registro);
+    });
+  }
+
+  private quitarFoto(registro: JornadaRegistro): void {
+    this.marcarFoto(registro.id_monitoreo, true);
+    this.monitoreosService.quitarFoto(registro.id_monitoreo).subscribe({
+      next: () => {
+        this.marcarFoto(registro.id_monitoreo, false);
+        this.alertService.success('Foto quitada.', 2000);
+        this.load();
+      },
+      error: (err: AppHttpError) => {
+        this.marcarFoto(registro.id_monitoreo, false);
+        this.alertService.error(err.mensajeGeneral || 'No se pudo quitar la foto.');
+      }
+    });
+  }
+
+  private marcarFoto(id: number, enCurso: boolean): void {
+    this.fotoEnCurso.update(ids => {
+      const copia = new Set(ids);
+      if (enCurso) copia.add(id); else copia.delete(id);
+      return copia;
     });
   }
 }

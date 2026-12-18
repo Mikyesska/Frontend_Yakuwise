@@ -1,0 +1,56 @@
+<p mat-dialog-title class="modal-title">
+    {{ isEditMode() ? 'Editar tipo de actividad' : 'Agregar tipo de actividad' }}
+    <button mat-icon-button class="close-button" matTooltip="Cerrar" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+    </button>
+</p>
+<mat-dialog-content>
+    <form (submit)="onSave($event)">
+        <div class="form-activity-types">
+            <div class="form-input-container">
+                <label for="tipoActividad" class="label-input-container required-field">Nombre del tipo de actividad:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <input matInput id="tipoActividad" [formField]="activityTypeForm.nombre_tipo_actividad"
+                        [errorStateMatcher]="nombreTipoActividadError.matcher"
+                        (input)="errorService.limpiarCampoBackend(backendErrors, 'nombre_tipo_actividad')"
+                        placeholder="Ej. Purga de lodos" soloLetrasNumeros>
+                </mat-form-field>
+                @if (nombreTipoActividadError.mostrarErrores()) {
+                    <mat-error class="error-list-container">
+                        <div class="error-list">
+                            @for (error of nombreTipoActividadError.errores(); track error.kind) {
+                                <div class="error-row">
+                                    <img [src]="errorIconPath()" class="error-icon" alt="Error" width="16" height="16" />
+                                    <span>{{ error.message }}</span>
+                                </div>
+                            }
+                        </div>
+                    </mat-error>
+                }
+            </div>
+            <div class="form-input-container">
+                <label for="descripcionTipo" class="label-input-container">Descripción:</label>
+                <mat-form-field appearance="outline" class="custom-input" subscriptSizing="dynamic">
+                    <textarea matInput id="descripcionTipo" rows="3" maxlength="500"
+                        placeholder="Ej. Retiro de lodos del fondo del sedimentador"
+                        [value]="activityTypeModel().descripcion"
+                        (input)="activityTypeModel.update(m => ({ ...m, descripcion: $any($event.target).value }))"></textarea>
+                </mat-form-field>
+            </div>
+            <div class="form-input-container">
+                <label for="estado" class="label-input-container custom-switch required-field">Estado:</label>
+                <mat-slide-toggle id="estado" [checked]="activityTypeModel().estado" (change)="activityTypeModel.update(m => ({...m, estado: $event.checked}))" [disabled]="isSaving()">
+                    <p class="txt-switch">
+                        El tipo de actividad está <span class="state-text">&nbsp;{{activityTypeModel().estado ? 'activo' : 'inactivo'}}.</span>
+                    </p>
+                </mat-slide-toggle>
+            </div>
+        </div>
+        <mat-dialog-actions align="end">
+            <button type="button" mat-button mat-dialog-close>Cancelar</button>
+            <button type="submit" mat-button [disabled]="isSaving()">
+                {{ isSaving() ? 'Guardando...' : (isEditMode() ? 'Actualizar' : 'Guardar') }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</mat-dialog-content>

@@ -59,6 +59,19 @@
                     </p>
                 </mat-slide-toggle>
             </div>
+            @if (esSuperusuario) {
+                <fieldset class="photo-options">
+                    <legend class="label-input-container">Fotos (servicio adicional):</legend>
+                    <mat-slide-toggle id="fotosActividades" [checked]="!!projectModel().fotos_actividades" [disabled]="isSaving()"
+                        (change)="projectModel.update(m => ({...m, fotos_actividades: $event.checked}))">
+                        <p class="txt-switch">En actividades: cada actividad lleva de 1 a 5 fotos obligatorias.</p>
+                    </mat-slide-toggle>
+                    <mat-slide-toggle id="fotosMediciones" [checked]="!!projectModel().fotos_mediciones" [disabled]="isSaving()"
+                        (change)="projectModel.update(m => ({...m, fotos_mediciones: $event.checked}))">
+                        <p class="txt-switch">En mediciones: se puede adjuntar una foto a cada lectura.</p>
+                    </mat-slide-toggle>
+                </fieldset>
+            }
         </div>
         <mat-dialog-actions align="end">
             <button type="button" mat-button mat-dialog-close>Cancelar</button>

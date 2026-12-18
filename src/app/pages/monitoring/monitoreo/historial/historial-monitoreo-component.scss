@@ -118,3 +118,23 @@ small {
         color: inherit;
     }
 }
+
+.photo-link {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin-top: 0.2rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 0.8rem;
+    color: v.$primary-active-color;
+    cursor: pointer;
+
+    mat-icon {
+        font-size: 1rem;
+        width: 1rem;
+        height: 1rem;
+    }
+}

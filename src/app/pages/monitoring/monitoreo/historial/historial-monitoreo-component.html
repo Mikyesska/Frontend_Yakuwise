@@ -41,6 +41,11 @@
                         </td>
                         <td [class.fuera]="m.fuera_de_rango">
                             <span class="strong nowrap">{{ m.valor }} {{ m.unidad }}</span>
+                            @if (m.foto) {
+                                <button type="button" class="photo-link" (click)="verFoto(m)">
+                                    <mat-icon>photo_camera</mat-icon> Ver foto
+                                </button>
+                            }
                             @if (m.fuera_de_rango) {
                                 <small class="flag"><mat-icon>warning</mat-icon> Fuera del límite</small>
                             }

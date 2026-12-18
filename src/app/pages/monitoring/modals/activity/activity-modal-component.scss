@@ -1,0 +1,138 @@
+@use 'abstracts/variables' as v;
+@use 'abstracts/mixins' as m;
+
+.context {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    color: v.$gray-500;
+
+    mat-icon {
+        font-size: 1.15rem;
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: 1rem;
+
+    @include m.respond-to(md) {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.form-input-container {
+    margin-bottom: 0.5rem;
+}
+
+.message,
+.hint {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.85rem;
+}
+
+.hint {
+    color: v.$gray-500;
+}
+
+.error {
+    color: v.$icon-error-color;
+}
+
+.photos {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border: 0;
+
+    .count {
+        font-weight: 400;
+        color: v.$gray-500;
+    }
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+}
+
+.photo {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: v.$gray-100;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &.removed img {
+        opacity: 0.35;
+        filter: grayscale(1);
+    }
+
+    &.placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: v.$gray-500;
+    }
+}
+
+.photo-action {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 60%);
+    color: v.$white;
+    cursor: pointer;
+
+    mat-icon {
+        font-size: 1.1rem;
+        width: 1.1rem;
+        height: 1.1rem;
+    }
+}
+
+.photo-tag {
+    position: absolute;
+    bottom: 0.25rem;
+    left: 0.25rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.25rem;
+    background: rgb(0 0 0 / 65%);
+    color: v.$white;
+    font-size: 0.7rem;
+
+    &.new {
+        background: v.$primary-active-color;
+    }
+}
+
+.photo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    button {
+        flex: 1 1 10rem;
+        min-height: 2.75rem;
+    }
+}

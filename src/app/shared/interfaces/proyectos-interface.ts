@@ -4,6 +4,8 @@ export interface ProyectoData {
     estado: boolean;
     id_cliente: number;
     nombre_cliente?: string;
+    fotos_actividades?: boolean;
+    fotos_mediciones?: boolean;
     fecha_creacion?: string;
     fecha_modificacion?: string;
 }
@@ -12,6 +14,9 @@ export interface CreateProyectoRequest {
     nombre_proyecto: string;
     estado: boolean;
     id_cliente: number;
+    /** Solo el superadministrador las cambia. */
+    fotos_actividades?: boolean;
+    fotos_mediciones?: boolean;
 }
 
 export interface ProyectoResponse {
@@ -20,6 +25,8 @@ export interface ProyectoResponse {
     estado: boolean;
     id_cliente: number;
     nombre_cliente: string;
+    fotos_actividades: boolean;
+    fotos_mediciones: boolean;
     fecha_creacion: string;
     fecha_modificacion: string;
 }
