@@ -14,10 +14,11 @@ import { ForgetPasswordModal } from '../../../../../pages/security/modals/forget
 import { FormErrorService } from '../../../../../shared/services/form-error.service';
 import { AppHttpError } from '../../../../../shared/interfaces/error-interface';
 import { UsuarioDirective } from '../../../../../shared/directives/usuario-directive';
+import { LogoAnimadoComponent } from '../../../../../shared/components/logo-animado/logo-animado.component';
 
 @Component({
   selector: 'app-login-component',
-  imports: [FormField, MatIcon, MatFormFieldModule, MatInputModule, MatButtonModule, UsuarioDirective],
+  imports: [FormField, MatIcon, MatFormFieldModule, MatInputModule, MatButtonModule, UsuarioDirective, LogoAnimadoComponent],
   templateUrl: './login-component.html',
   styleUrl: './login-component.scss',
 })

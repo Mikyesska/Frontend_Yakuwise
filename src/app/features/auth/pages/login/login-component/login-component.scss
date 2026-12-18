@@ -24,7 +24,7 @@
             width: 50vw;
         }
         
-        img {
+        app-logo-animado {
             width: 9rem;
             height: 11rem;
 
@@ -40,6 +40,8 @@
         }
 
         .title-app-mobile {
+            // Aparece cuando el logo termina de recomponerse
+            animation: aparecer-titulo 0.5s ease-out 2.45s both;
             font-family: 'Fredoka', sans-serif;
             font-size: 2.5rem;
             font-weight: 600;
@@ -153,4 +155,13 @@
 
 .mat-icon, mat-icon.mat-primary {
     right: 0.25rem;
+}
+
+@keyframes aparecer-titulo {
+    from { opacity: 0; transform: translateY(0.5rem); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-container .logo-container .title-app-mobile { animation: none; }
 }

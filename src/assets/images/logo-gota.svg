@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" role="img" aria-label="yakuwise">
+  <defs>
+    <linearGradient id="yw-agua" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="hsl(204, 90%, 66%)"/>
+      <stop offset="1" stop-color="hsl(207, 86%, 47%)"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#yw-agua)" d="M60 4C73 23 112 63 112 102a52 52 0 0 1-104 0C8 63 47 23 60 4Z"/>
+  <path fill="none" stroke="#fff" stroke-linecap="round" stroke-width="13" d="M28 104c2 12 9 21 21 26"/>
+</svg>

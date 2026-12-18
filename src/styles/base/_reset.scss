@@ -26,6 +26,11 @@
 
     }
 
+    // Logotipo «yakuwise» en dos tonos
+    // font-family: inherit, porque el reset global pone Roboto en cada elemento
+    .marca-yaku { color: v.$brand-yaku-color; font-family: inherit; }
+    .marca-wise { color: v.$brand-wise-color; font-family: inherit; }
+
     // Barras de desplazamiento delgadas y en celeste suave en toda la aplicación
     * {
         scrollbar-width: thin;

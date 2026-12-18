@@ -90,6 +90,9 @@ $sidebar-active-text-color: $primary-active-color;
 $sidebar-divider-color: $primary-active-color;
 $sidebar-muted-color: hsla(0, 0%, 100%, 0.85);
 $header-border-color: hsl(210, 16%, 86%);
+// Logotipo en dos tonos: «yaku» celeste oscuro, «wise» gris azulado oscuro
+$brand-yaku-color: $primary-active-color;
+$brand-wise-color: hsl(210, 22%, 22%);
 $sidebar-scrollbar-color: hsla(0, 0%, 100%, 0.55);
 // Barras de desplazamiento del contenido: celeste suave, a juego con la marca
 $scrollbar-color: hsl(206, 45%, 78%);

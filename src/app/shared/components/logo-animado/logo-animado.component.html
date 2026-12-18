@@ -1,0 +1,11 @@
+<div class="escena" aria-hidden="true">
+    <svg class="gota" viewBox="0 0 100 130"><path d="M50 0C50 0 0 58 0 82a50 50 0 0 0 100 0C100 58 50 0 50 0Z" /></svg>
+    <span class="onda"></span>
+    @for (gotita of gotitas; track $index) {
+        <svg class="gotita" viewBox="0 0 100 130" [style.--x]="gotita.x" [style.--y]="gotita.y" [style.--s]="gotita.escala"
+            [style.animation-delay.s]="0.85 + $index * 0.015">
+            <path d="M50 0C50 0 0 58 0 82a50 50 0 0 0 100 0C100 58 50 0 50 0Z" />
+        </svg>
+    }
+</div>
+<img class="logo" src="assets/images/logo.svg" alt="Logo de yakuwise">
