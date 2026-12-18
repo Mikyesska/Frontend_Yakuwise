@@ -2,7 +2,6 @@
     <div class="title-container">
         <div class="title-body">
             <p class="title">Gestión de usuarios</p>
-            <p class="subtitle">Usuarios</p>
         </div>
         <div class="menu-route">
             <svg class="icon-home" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" routerLink="/home/welcome/">
@@ -19,21 +18,20 @@
             <app-button-component type="submit" label="Nuevo Usuario" icon="plus" color="primary" (click)="createUser()" onKeyPress />
         </div>
         
-        <div class="search-container">
-            <label for="buscarUsuario" class="form-input-container">Buscar usuario:</label>
-            <mat-form-field class="custom-search-field" appearance="outline">
-                <input matInput id="buscarUsuario"
-                    [ngModel]="searchTerm()" 
-                    (ngModelChange)="onSearchChange($event)" 
-                    placeholder="Ej. Juan Pérez" 
-                    #input>
-                @if (searchTerm()) {
-                    <button mat-icon-button matSuffix class="small-clear-btn" (click)="onSearchChange(''); input.value=''" aria-label="Limpiar">
-                        <mat-icon>close</mat-icon>
-                    </button>
-                }
-            </mat-form-field>
-        </div>
+        <mat-form-field class="custom-search-field" appearance="outline">
+            <input matInput id="usuarioSearch" [ngModel]="searchTerm()" (ngModelChange)="onSearchChange($event)" aria-label="Buscar usuario" placeholder="Buscar usuario"
+                #input>
+            @if (!searchTerm()) {
+                <button type="button" matIconButton matSuffix class="search-icon-btn" aria-label="Buscar usuario" disabled>
+                    <mat-icon>search</mat-icon>
+                </button>
+            }
+            @else {
+                <button type="button" matIconButton matSuffix class="clear-search-btn" (click)="onSearchChange(''); input.value=''" aria-label="Limpiar búsqueda">
+                    <mat-icon>close</mat-icon>
+                </button>
+            }
+        </mat-form-field>
         
         <section class="table-container mat-elevation-z8">
             <table mat-table [dataSource]="displayedUsers()" matSort (matSortChange)="onSortChange($event)" matSortDirection="desc">
@@ -130,8 +128,8 @@
                     </td>
                 </tr>
             </table>
-            <mat-paginator [length]="totalUsers()" [pageSize]="pageSize()" [pageIndex]="paginatorPageIndex()" [pageSizeOptions]="[5, 10, 20]" (page)="onPageChange($event)"showFirstLastButtons aria-label="Seleccionar página">
-            </mat-paginator>
         </section>
+        <mat-paginator [length]="totalUsers()" [pageSize]="pageSize()" [pageIndex]="paginatorPageIndex()" [pageSizeOptions]="[5, 10, 20]" (page)="onPageChange($event)" showFirstLastButtons aria-label="Seleccionar página">
+        </mat-paginator>
     </div>
 </section>
