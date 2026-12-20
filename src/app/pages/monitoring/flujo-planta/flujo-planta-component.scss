@@ -1,6 +1,9 @@
 @use 'abstracts/variables' as v;
 @use 'abstracts/mixins' as m;
 
+// Ámbar oscuro (mismo tono de advertencia que en Corregir medición)
+$color-sin-horario: hsl(27, 85%, 34%);
+
 .route-link {
     color: inherit;
     text-decoration: underline;
@@ -157,6 +160,21 @@
     .stage-stats {
         font-size: 0.8rem;
         color: v.$gray-500;
+    }
+
+    .stage-warning {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: $color-sin-horario;
+
+        mat-icon {
+            width: 14px;
+            height: 14px;
+            font-size: 14px;
+        }
     }
 }
 
@@ -317,6 +335,21 @@
 
     .btn-remove {
         color: v.$delete-color;
+    }
+}
+
+.no-schedule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: $color-sin-horario;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
     }
 }
 

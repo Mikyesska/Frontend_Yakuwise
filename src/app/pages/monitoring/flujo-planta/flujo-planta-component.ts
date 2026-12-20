@@ -79,6 +79,14 @@ export class FlujoPlantaComponent {
     return etapa.puntos.reduce((total, punto) => total + punto.parametros.length, 0);
   }
 
+  /** Parámetros sin horario: el operador no los ve en su hoja de registro. */
+  countSinHorario(etapa: FlujoEtapa): number {
+    return etapa.puntos.reduce(
+      (total, punto) => total + punto.parametros.filter((p) => p.horarios.length === 0).length,
+      0,
+    );
+  }
+
   plural(cantidad: number, singular: string, plural: string): string {
     return `${cantidad} ${cantidad === 1 ? singular : plural}`;
   }

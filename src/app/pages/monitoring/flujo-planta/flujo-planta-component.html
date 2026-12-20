@@ -66,6 +66,12 @@
                                 {{ plural(etapa.puntos.length, 'punto', 'puntos') }} ·
                                 {{ plural(countParametros(etapa), 'parámetro', 'parámetros') }}
                             </span>
+                            @if (countSinHorario(etapa); as sinHorario) {
+                                <span class="stage-warning">
+                                    <mat-icon aria-hidden="true">warning</mat-icon>
+                                    {{ plural(sinHorario, 'parámetro', 'parámetros') }} sin horario
+                                </span>
+                            }
                             @if (!etapa.estado) {
                                 <span class="badge badge-inactive">Inactiva</span>
                             }
@@ -173,7 +179,11 @@
                                                                         </button>
                                                                     </span>
                                                                 } @empty {
-                                                                    <span class="muted">Sin programar</span>
+                                                                    <span class="no-schedule"
+                                                                        matTooltip="El operador no verá este parámetro en su hoja de registro hasta que tenga un horario. Use el lápiz para agregarlo.">
+                                                                        <mat-icon>warning</mat-icon>
+                                                                        Sin horario: no sale en la hoja del operador
+                                                                    </span>
                                                                 }
                                                             </div>
                                                         </td>
