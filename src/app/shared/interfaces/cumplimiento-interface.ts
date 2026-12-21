@@ -1,3 +1,5 @@
+import { AnormalidadResponse } from './anormalidades-interface';
+
 /** Indicadores de cumplimiento de límites permisibles en un periodo. */
 export interface IndicadoresCumplimiento {
   mediciones: number;
@@ -31,9 +33,39 @@ export interface ProyectoCumplimiento extends IndicadoresCumplimiento {
   parametros_criticos: ParametroCritico[];
 }
 
+/** Cómo se gestionaron las anormalidades detectadas en el periodo (estado actual). */
+export interface IndicadoresGestion {
+  detectadas: number;
+  pendientes: number;
+  en_atencion: number;
+  cerradas: number;
+  porcentaje_cerradas: number | null;
+  /** Detectadas que aún no tienen ninguna acción correctiva. */
+  sin_acciones: number;
+  /** Promedio de horas desde la detección hasta la primera acción; null si no hubo acciones. */
+  horas_primera_accion: number | null;
+  /** Promedio de horas desde la detección hasta el cierre; null si no se cerró ninguna. */
+  horas_cierre: number | null;
+}
+
+export interface PlantaGestion extends IndicadoresGestion {
+  id_planta: number;
+  nombre_planta: string;
+  nombre_proyecto: string;
+}
+
+export interface GestionAnormalidades {
+  resumen: IndicadoresGestion;
+  plantas: PlantaGestion[];
+  /** Las más recientes del periodo, con su seguimiento (hasta 100). */
+  anormalidades: AnormalidadResponse[];
+  total_listadas: number;
+}
+
 export interface Cumplimiento {
   desde: string;
   hasta: string;
   resumen: IndicadoresCumplimiento & { proyectos: number; plantas: number };
   proyectos: ProyectoCumplimiento[];
+  gestion_anormalidades: GestionAnormalidades;
 }

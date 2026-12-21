@@ -5,10 +5,12 @@ import { Subscription } from 'rxjs';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AnormalidadResponse, EstadoAnormalidad } from '../../../shared/interfaces/anormalidades-interface';
 import { Cumplimiento } from '../../../shared/interfaces/cumplimiento-interface';
 import { AppHttpError } from '../../../shared/interfaces/error-interface';
 import { TendenciasService } from '../../../shared/services/tendencias.service';
 import { fechaIso } from '../../../shared/utils/grafico';
+import { formatRango } from '../../../shared/utils/medicion';
 
 // Igual que en el servidor: más días no se leen en pantalla
 const DIAS_MAXIMO = 366;
@@ -43,6 +45,13 @@ export class CumplimientoComponent {
   readonly cumplimiento = signal<Cumplimiento | null>(null);
   readonly cargando = signal<boolean>(false);
   readonly error = signal<string>('');
+  readonly filtroEstado = signal<EstadoAnormalidad | ''>('');
+
+  readonly anormalidadesFiltradas = computed(() => {
+    const lista = this.cumplimiento()?.gestion_anormalidades.anormalidades ?? [];
+    const estado = this.filtroEstado();
+    return estado ? lista.filter(a => a.estado === estado) : lista;
+  });
 
   readonly errorFechas = computed(() => {
     const desde = this.desde();
@@ -93,6 +102,33 @@ export class CumplimientoComponent {
     this.router.navigate(['/api/monitoreo/reportes'], {
       queryParams: { planta: idPlanta, desde: this.desde(), hasta: this.hasta() },
     });
+  }
+
+  /** 14 h, 1 d 10 h o «menos de 1 h»: tiempos de gestión legibles para gerencia. */
+  duracion(horas: number | null): string {
+    if (horas === null) return '—';
+    if (horas < 1) return 'menos de 1 h';
+    const total = Math.round(horas);
+    const dias = Math.floor(total / 24);
+    const resto = total % 24;
+    if (!dias) return `${total} h`;
+    return resto ? `${dias} d ${resto} h` : `${dias} d`;
+  }
+
+  /** Tiempo de esta anormalidad hasta su cierre, o abierta desde hace cuánto. */
+  tiempoGestion(a: AnormalidadResponse): string {
+    const inicio = new Date(a.fecha_anormalidad).getTime();
+    if (a.fecha_cierre) return `Cerrada en ${this.duracion((new Date(a.fecha_cierre).getTime() - inicio) / 3_600_000)}`;
+    return `Abierta hace ${this.duracion((Date.now() - inicio) / 3_600_000)}`;
+  }
+
+  rango(a: AnormalidadResponse): string {
+    return formatRango(a.medicion.limite_inferior, a.medicion.limite_superior) || '—';
+  }
+
+  /** Nivel por tiempo de respuesta: lo cerrado va bien; lo pendiente sin acciones, mal. */
+  nivelEstado(estado: EstadoAnormalidad): string {
+    return { CERRADA: 'bueno', EN_ATENCION: 'regular', PENDIENTE: 'bajo' }[estado];
   }
 
   /** bueno, regular o bajo según la meta; sin-datos si no se evaluó nada. */
