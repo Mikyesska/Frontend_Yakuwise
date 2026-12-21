@@ -1,5 +1,8 @@
 <section class="welcome-container">
     <img src="assets/images/logo.svg" alt="Logo de yakuwise">
     <p class="welcome-title"><span class="marca-wise">yakuwise</span></p>
-    <p class="welcome-text">¡{{ welcome | titlecase }}!</p>
+    <p class="welcome-text">¡{{ saludo() }}!</p>
+    @if (detalle()) {
+        <p class="welcome-detail">{{ detalle() }}</p>
+    }
 </section>

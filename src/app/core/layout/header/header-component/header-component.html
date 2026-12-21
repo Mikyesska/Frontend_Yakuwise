@@ -25,10 +25,21 @@
         </button>
     </div>
     <mat-menu #afterMenu="matMenu">
-        <button mat-menu-item>
-            <mat-icon>account_circle</mat-icon>
-            <span>¡Hola, {{ nombres | titlecase }}!</span>
-        </button>
+        <!-- Ficha de la cuenta: informa, no es una opción (no cierra el menú al tocarla) -->
+        <div class="account-card" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+            @if (foto && !fotoFallida) {
+                <img class="account-photo" [src]="foto" alt="" (error)="fotoFallida = true">
+            } @else {
+                <mat-icon class="account-icon" aria-hidden="true">account_circle</mat-icon>
+            }
+            <div class="account-text">
+                <strong>{{ nombreCompleto | titlecase }}</strong>
+                @if (rolTexto) {
+                    <span class="account-role">{{ rolTexto }}</span>
+                }
+                <small>{{ nombreUsuario }}</small>
+            </div>
+        </div>
         <mat-divider></mat-divider>
         <button mat-menu-item routerLink="/home/perfil">
             <mat-icon>manage_accounts</mat-icon>

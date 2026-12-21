@@ -1,3 +1,4 @@
+@use 'abstracts/variables' as v;
 @use 'abstracts/mixins' as m;
 
 .welcome-container{
@@ -12,8 +13,18 @@
     
     .welcome-text {
         margin-top: 1rem;
+        margin-bottom: 0;
         font-size: 1.125rem;
         font-style: italic;
+        text-align: center;
+    }
+
+    // Rol y fecha: dato de contexto, más discreto que el saludo
+    .welcome-detail {
+        margin-top: 0.35rem;
+        font-size: 0.95rem;
+        color: v.$gray-500;
+        text-align: center;
     }
     
     img{

@@ -10,6 +10,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { LoginResponse } from '../../../../shared/interfaces/login-interface';
 import { Subscription } from 'rxjs';
 import { NotificationBellComponent } from '../notification-bell/notification-bell-component';
+import { rolActual } from '../../../../shared/utils/usuario';
 
 @Component({
   selector: 'app-header-component',
@@ -86,6 +87,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
       }
     });
 
+  }
+
+  /** Rol con el que se está trabajando, en la forma de la persona ("Supervisora"). */
+  get rolTexto(): string {
+    return rolActual(this.authService.getUserData(), this.selectedRoleId);
   }
 
   private setFoto(foto: string | null | undefined): void {
