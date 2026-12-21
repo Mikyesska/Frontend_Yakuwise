@@ -179,6 +179,16 @@ $mal-bg: hsl(357, 74%, 96%);
         background: hsl(206, 87%, 97%);
     }
 
+    // Quedó incompleto y su turno ya pasó: borde rojo aunque esté seleccionado
+    &.fuera-de-hora {
+        border-color: $mal;
+        background: $mal-bg;
+
+        &.selected {
+            box-shadow: 0 0 0 2px v.$primary-color;
+        }
+    }
+
     .shift-name {
         font-weight: 500;
     }
@@ -209,6 +219,21 @@ $mal-bg: hsl(357, 74%, 96%);
             height: 16px;
             font-size: 16px;
             color: inherit;
+        }
+    }
+
+    .shift-late {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: $mal;
+
+        mat-icon {
+            width: 14px;
+            height: 14px;
+            font-size: 14px;
         }
     }
 

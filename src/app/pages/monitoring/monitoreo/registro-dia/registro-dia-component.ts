@@ -29,6 +29,8 @@ interface ResumenHorario {
   registrados: number;
   conBorrador: boolean;
   estado: 'completo' | 'atrasado' | 'pendiente' | 'sin-programar';
+  /** Quedó incompleto y ya pasó su turno: empezó (o se llenó) un horario posterior, o el día terminó. */
+  fueraDeHora: boolean;
 }
 
 const PREFIJO_BORRADOR = 'monitoreo_borrador';
@@ -73,20 +75,27 @@ export class RegistroDiaComponent {
     if (!jornada) return [];
     const borradores = this.borradores();
     const ahora = this.horaActual();
-    return jornada.horarios.map(horario => {
+    const diaPasado = jornada.fecha < jornada.hoy;
+    const conteos = jornada.horarios.map(horario => {
       const parametros = this.parametrosDe(horario);
       const programados = parametros.filter(p => p.programado);
-      const registrados = programados.filter(p => p.registro).length;
-      const pasado = jornada.fecha < jornada.hoy || horario.hora < ahora;
+      return { horario, parametros, programados, registrados: programados.filter(p => p.registro).length };
+    });
+    return conteos.map(({ horario, parametros, programados, registrados }) => {
+      const pasado = diaPasado || horario.hora < ahora;
       let estado: ResumenHorario['estado'] = pasado ? 'atrasado' : 'pendiente';
       if (programados.length === 0) estado = 'sin-programar';
       else if (registrados === programados.length) estado = 'completo';
+      const posteriores = conteos.filter(c => c.horario.hora > horario.hora && c.programados.length > 0);
+      const turnoPasado =
+        diaPasado || posteriores.some(c => (this.esHoy() && c.horario.hora <= ahora) || c.registrados > 0);
       return {
         horario,
         total: programados.length,
         registrados,
         conBorrador: parametros.some(p => !!borradores[p.id_parametro_punto_muestreo]?.valor.trim()),
         estado,
+        fueraDeHora: (estado === 'atrasado' || estado === 'pendiente') && turnoPasado,
       };
     });
   });

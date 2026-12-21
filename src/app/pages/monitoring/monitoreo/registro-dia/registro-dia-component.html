@@ -58,6 +58,7 @@
         <nav class="shifts" aria-label="Horarios de medición">
             @for (r of resumenes(); track r.horario.id_horario) {
                 <button type="button" class="shift" [class.selected]="r.horario.id_horario === selectedHorarioId()"
+                    [class.fuera-de-hora]="r.fueraDeHora"
                     [attr.aria-pressed]="r.horario.id_horario === selectedHorarioId()" (click)="selectHorario(r.horario)">
                     <span class="shift-name">{{ r.horario.nombre_horario }}</span>
                     <span class="shift-hour">{{ r.horario.hora }}</span>
@@ -68,6 +69,12 @@
                             @default { {{ r.registrados }} de {{ r.total }} }
                         }
                     </span>
+                    @if (r.fueraDeHora) {
+                        <span class="shift-late">
+                            <mat-icon aria-hidden="true">error</mat-icon>
+                            Fuera de hora · {{ r.total - r.registrados === 1 ? 'falta 1 parámetro' : 'faltan ' + (r.total - r.registrados) + ' parámetros' }}
+                        </span>
+                    }
                     @if (r.conBorrador) {
                         <span class="shift-draft">Sin guardar</span>
                     }
