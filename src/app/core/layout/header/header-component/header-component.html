@@ -9,7 +9,7 @@
         <p class="logo-text"><span class="marca-yaku">yaku</span><span class="marca-wise">wise</span></p>
     </div>
     <div class="welcome-container">
-        <p class="welcome-message">¡Hola, {{ displayRole | titlecase }}!</p>
+        <p class="welcome-message">¡Hola, {{ (nombreCompleto || 'Invitado') | titlecase }}!</p>
     </div>
     
     <div class="header-actions">

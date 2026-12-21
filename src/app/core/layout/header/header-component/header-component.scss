@@ -96,11 +96,16 @@
 
     .welcome-container {
         @include m.layout-flex();
-        
+        min-width: 0;
+
+        // Nombres largos: se cortan con "…" en vez de empujar los botones fuera de la barra
         .welcome-message {
             color: v.$dark-color;
             margin: 0;
             font-style: italic;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
     }
 
