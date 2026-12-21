@@ -5,7 +5,7 @@ import { MedicionTendencia } from '../../../../shared/interfaces/tendencias-inte
 import { formatRango } from '../../../../shared/utils/medicion';
 import { indiceMasCercano, instante, marcasDeDias, marcasRedondas, textoMarca } from '../../../../shared/utils/grafico';
 
-const ALTO = 240;
+const ALTO = 260;
 const MARGEN = { arriba: 16, derecha: 76, abajo: 28 };
 const DIA_MS = 24 * 60 * 60 * 1000;
 // Separación mínima entre las etiquetas "Máx." y "Mín." para que no se monten
@@ -15,6 +15,13 @@ interface PuntoGrafico {
   x: number;
   y: number;
   medicion: MedicionTendencia;
+}
+
+interface Franja {
+  x: number;
+  y: number;
+  ancho: number;
+  alto: number;
 }
 
 interface LineaLimite {
@@ -78,6 +85,8 @@ export class TrendChartComponent {
       medicion: m,
     }));
     const linea = puntos.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('');
+    // Velo bajo la línea: da cuerpo a la serie sin tapar la zona permitida
+    const area = `${linea}L${puntos.at(-1)!.x.toFixed(1)},${y1}L${puntos[0].x.toFixed(1)},${y1}Z`;
 
     const limites = [
       this.lineaLimite(puntos, 'limite_superior', 'Máx.', x0, x1, escalaY),
@@ -101,6 +110,8 @@ export class TrendChartComponent {
       marcasX,
       puntos,
       linea,
+      area,
+      zonaPermitida: this.zonaPermitida(puntos, x0, x1, y0, y1, escalaY),
       limites: limites.filter((l): l is LineaLimite => l !== null),
       // Con muchos puntos, los marcadores se reservan para lo que importa
       todosLosMarcadores: puntos.length <= (x1 - x0) / 12,
@@ -142,6 +153,14 @@ export class TrendChartComponent {
     return todos || punto.medicion.fuera_de_rango || indice === total - 1;
   }
 
+  /** Triángulo con la punta arriba, centrado en el punto; t = distancia del centro a cada vértice. */
+  triangulo(punto: PuntoGrafico, t: number): string {
+    const { x, y } = punto;
+    const medio = t * 0.866;
+    return `M${x.toFixed(1)},${(y - t).toFixed(1)}L${(x + medio).toFixed(1)},${(y + t / 2).toFixed(1)}` +
+      `L${(x - medio).toFixed(1)},${(y + t / 2).toFixed(1)}Z`;
+  }
+
   alMover(evento: PointerEvent): void {
     const modelo = this.modelo();
     if (!modelo) return;
@@ -174,6 +193,38 @@ export class TrendChartComponent {
 
   alEnfocar(): void {
     if (this.activo() === null) this.activo.set((this.modelo()?.puntos.length ?? 0) - 1);
+  }
+
+  /**
+   * Franjas de la zona permitida, una por tramo de medición (el límite pudo cambiar).
+   * Sin mínimo, la zona baja hasta el eje; sin máximo, sube hasta el borde.
+   */
+  private zonaPermitida(
+    puntos: PuntoGrafico[],
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    escalaY: (v: number) => number,
+  ): Franja[] {
+    const franjas: Franja[] = [];
+    puntos.forEach((punto, i) => {
+      const { limite_inferior: inferior, limite_superior: superior } = punto.medicion;
+      if (inferior === null && superior === null) return;
+      const desde = i === 0 ? x0 : (puntos[i - 1].x + punto.x) / 2;
+      const hasta = i === puntos.length - 1 ? x1 : (punto.x + puntos[i + 1].x) / 2;
+      const arriba = superior === null ? y0 : Math.max(y0, escalaY(Number(superior)));
+      const abajo = inferior === null ? y1 : Math.min(y1, escalaY(Number(inferior)));
+      if (abajo <= arriba) return;
+      const anterior = franjas.at(-1);
+      // Tramos seguidos con el mismo límite se funden en una sola franja
+      if (anterior && anterior.y === arriba && anterior.alto === abajo - arriba && Math.abs(anterior.x + anterior.ancho - desde) < 0.5) {
+        anterior.ancho = hasta - anterior.x;
+      } else {
+        franjas.push({ x: desde, y: arriba, ancho: hasta - desde, alto: abajo - arriba });
+      }
+    });
+    return franjas;
   }
 
   /**

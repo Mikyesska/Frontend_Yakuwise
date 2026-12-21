@@ -2,6 +2,11 @@
     <svg [attr.width]="ancho()" [attr.height]="alto" [attr.viewBox]="'0 0 ' + ancho() + ' ' + alto" tabindex="0"
         role="img" [attr.aria-label]="descripcion()" (pointermove)="alMover($event)" (pointerdown)="alMover($event)"
         (pointerleave)="alSalir($event)" (keydown)="alTeclear($event)" (focus)="alEnfocar()" (blur)="activo.set(null)">
+        <!-- Zona permitida: el fondo verde dice de un vistazo dónde debería estar la línea -->
+        @for (franja of m.zonaPermitida; track $index) {
+            <rect class="allowed" [attr.x]="franja.x" [attr.y]="franja.y" [attr.width]="franja.ancho" [attr.height]="franja.alto" />
+        }
+
         <!-- Cuadrícula y ejes -->
         @for (marca of m.marcasY; track marca.texto) {
             <line class="grid" [attr.x1]="m.x0" [attr.x2]="m.x1" [attr.y1]="marca.y" [attr.y2]="marca.y" />
@@ -18,6 +23,7 @@
             <text class="limit-label" [attr.x]="m.x1 + 6" [attr.y]="limite.yEtiqueta" dominant-baseline="middle">{{ limite.etiqueta }}</text>
         }
 
+        <path class="series-area" [attr.d]="m.area" />
         <path class="series" [attr.d]="m.linea" />
 
         @if (puntoActivo(); as activo) {
@@ -26,8 +32,12 @@
 
         @for (punto of m.puntos; track punto.medicion.id_monitoreo; let i = $index) {
             @if (esMarcado(punto, i, m.todosLosMarcadores, m.puntos.length) || puntoActivo() === punto) {
-                <circle class="marker" [class.out]="punto.medicion.fuera_de_rango" [attr.cx]="punto.x" [attr.cy]="punto.y"
-                    [attr.r]="puntoActivo() === punto ? 6 : 4" />
+                @if (punto.medicion.fuera_de_rango) {
+                    <!-- Triángulo de advertencia: se distingue por la forma, no solo por el rojo -->
+                    <path class="marker out" [attr.d]="triangulo(punto, puntoActivo() === punto ? 9 : 7)" />
+                } @else {
+                    <circle class="marker" [attr.cx]="punto.x" [attr.cy]="punto.y" [attr.r]="puntoActivo() === punto ? 6 : 4" />
+                }
             }
         }
     </svg>

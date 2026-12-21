@@ -4,6 +4,7 @@
 $fuera: #dc3c3d;
 $serie: #257de0;
 $tinta-secundaria: #666666;
+$tinta: #191919;
 
 // El body-container global es una columna flex con scroll propio: el contenido no debe encogerse
 .report-page {
@@ -90,6 +91,27 @@ $tinta-secundaria: #666666;
     }
 }
 
+.cards-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+
+    .period-label {
+        margin: 0;
+    }
+}
+
+.theme-toggle mat-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 0.15rem;
+    font-size: 18px;
+    vertical-align: -4px;
+}
+
 .period-label {
     margin: 0 0 0.75rem;
     font-size: 0.9rem;
@@ -123,69 +145,157 @@ $tinta-secundaria: #666666;
     }
 }
 
+// Cada tarjeta lleva el color de su parámetro (--acento): fondo teñido, ícono y línea.
+// El texto queda siempre en tinta neutra; el color solo vive en fondos y marcas.
 .card {
+    --acento: #{$serie};
     min-width: 0;
-    padding: 1rem;
-    border: 1px solid v.$gray-200;
-    border-radius: 0.5rem;
-    background: v.$white;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--acento) 45%, #{v.$gray-200});
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--acento) 14%, #{v.$white});
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    transition: box-shadow 0.15s;
+
+    &:hover {
+        box-shadow: 0 6px 18px rgba(16, 24, 40, 0.1);
+    }
+
+    > .empty {
+        margin: 0 1rem 1rem;
+    }
 }
 
 .card-header {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.75rem;
-    margin-bottom: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 3px solid var(--acento);
+    background: color-mix(in srgb, var(--acento) 30%, #{v.$white});
 
     h3 {
         margin: 0;
         font-size: 1.05rem;
-        font-weight: 500;
+        font-weight: 600;
+        color: $tinta;
+    }
+
+    .unit {
+        color: #444444;
     }
 
     small {
         display: block;
         margin-top: 0.15rem;
         font-size: 0.8rem;
-        color: v.$gray-500;
+        color: #444444; // más oscuro que el gris de siempre: va sobre la cabecera teñida
         overflow-wrap: anywhere;
+    }
+}
+
+.card-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid color-mix(in srgb, var(--acento) 30%, transparent);
+    border-radius: 0.6rem;
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--acento-linea, var(--acento));
+
+    mat-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 22px;
+    }
+}
+
+.card-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.headline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+    text-align: right;
+}
+
+.headline-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #444444;
+}
+
+.headline-value {
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    color: $tinta;
+
+    .unit {
+        font-size: 0.85rem;
     }
 }
 
 .unit {
     font-weight: 400;
-    color: v.$gray-500;
+    color: $tinta-secundaria;
 }
 
 .stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin: 0 0 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
 
     div {
         min-width: 0;
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.5rem;
+        background: rgba(255, 255, 255, 0.7);
     }
 
     dt {
-        font-size: 0.75rem;
-        color: v.$gray-500;
+        font-size: 0.7rem;
+        color: $tinta-secundaria;
     }
 
     dd {
         margin: 0;
-        font-size: 1rem;
-        font-weight: 500;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: $tinta;
+        font-variant-numeric: tabular-nums;
     }
 
-    .stat-main dd {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.25rem 0.5rem;
-        font-size: 1.35rem;
+    @media (max-width: 480px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+// El gráfico va sobre blanco: los anillos de los puntos y la zona permitida se leen igual en toda tarjeta
+.panel {
+    margin: 0 1rem 1rem;
+    padding: 0.5rem 0.75rem 0.75rem;
+    border-radius: 0.5rem;
+    background: v.$white;
+}
+
+.panel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
 }
 
 .out-chip {
@@ -229,14 +339,23 @@ $tinta-secundaria: #666666;
     width: 16px;
     height: 2px;
     border-radius: 1px;
-    background: $serie;
+    background: var(--acento-linea, var(--acento, #{$serie}));
 }
 
 .key-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
+    width: 12px;
+    height: 11px;
     background: $fuera;
+    // Mismo triángulo que en el gráfico
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.key-zone {
+    width: 16px;
+    height: 10px;
+    border-top: 1.5px dashed $tinta-secundaria;
+    border-bottom: 1.5px dashed $tinta-secundaria;
+    background: rgba(10, 172, 35, 0.12);
 }
 
 .key-dash {
@@ -294,6 +413,9 @@ table {
 }
 
 .link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     flex-shrink: 0;
     min-height: 2.25rem;
     padding: 0 0.25rem;
@@ -303,6 +425,12 @@ table {
     font-weight: 500;
     color: v.$primary-active-color;
     cursor: pointer;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
 }
 
 .sr-only {
@@ -312,4 +440,128 @@ table {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+}
+
+// Fondo oscuro: tablero tipo gerencial. Los tonos de cada parámetro llegan aclarados desde
+// colorDe() y el gráfico recibe sus colores por variables CSS.
+$oscuro-tablero: #111722;
+$oscuro-tarjeta: #1b2230;
+$oscuro-tinta: #e6e9ee;
+$oscuro-tinta-2: #9aa4b2;
+$oscuro-linea: #2a3343;
+
+.cards.oscuro {
+    --grafico-superficie: #{$oscuro-tarjeta};
+    --grafico-tinta: #{$oscuro-tinta};
+    --grafico-tinta-2: #{$oscuro-tinta-2};
+    --grafico-cuadricula: #{$oscuro-linea};
+    --grafico-eje: #3a4456;
+    --grafico-fuera: #eb6263;
+    --grafico-borde: rgba(255, 255, 255, 0.12);
+    // Verde más vivo que en claro: sobre azul noche el verde de siempre se apaga
+    --grafico-permitido: #4ade80;
+    --grafico-velo-permitido: 0.2;
+    --grafico-velo-serie: 0.18;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: $oscuro-tablero;
+    color-scheme: dark;
+
+    .card {
+        border-color: color-mix(in srgb, var(--acento) 55%, #{$oscuro-linea});
+        background: color-mix(in srgb, var(--acento) 18%, #{$oscuro-tarjeta});
+        box-shadow: none;
+
+        &:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        }
+    }
+
+    .card-header {
+        background: color-mix(in srgb, var(--acento) 35%, #{$oscuro-tarjeta});
+
+        h3 {
+            color: $oscuro-tinta;
+        }
+
+        small,
+        .headline-label,
+        .unit {
+            color: #d0d6de;
+        }
+    }
+
+    .card-icon {
+        border-color: color-mix(in srgb, var(--acento) 50%, transparent);
+        background: rgba(17, 23, 34, 0.55);
+    }
+
+    .headline-label,
+    .unit,
+    .stats dt,
+    .legend {
+        color: $oscuro-tinta-2;
+    }
+
+    .headline-value,
+    .stats dd {
+        color: $oscuro-tinta;
+    }
+
+    .stats div {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .panel {
+        background: $oscuro-tarjeta;
+    }
+
+    .key-dash,
+    .key-zone {
+        border-color: $oscuro-tinta-2;
+    }
+
+    .key-zone {
+        background: rgba(74, 222, 128, 0.3);
+    }
+
+    .key-dot {
+        background: #eb6263;
+    }
+
+    .link-button {
+        color: #8cc0f5;
+    }
+
+    .out-chip {
+        background: rgba(235, 98, 99, 0.18);
+        color: $oscuro-tinta;
+
+        mat-icon {
+            color: #eb6263;
+        }
+    }
+
+    .table-wrap {
+        border-color: $oscuro-linea;
+    }
+
+    table {
+        color: $oscuro-tinta;
+
+        th {
+            background: #222a39;
+            color: $oscuro-tinta-2;
+        }
+
+        th,
+        td {
+            border-color: $oscuro-linea;
+        }
+    }
+
+    .empty {
+        background: rgba(255, 255, 255, 0.05);
+        color: $oscuro-tinta-2;
+    }
 }

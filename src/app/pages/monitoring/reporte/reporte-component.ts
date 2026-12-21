@@ -23,6 +23,32 @@ const DIAS_MAXIMO = 366;
 
 type Periodo = '7' | '30' | '90' | 'personalizado';
 
+/**
+ * Color de cada tarjeta. "fondo" tiñe la tarjeta, la cabecera y el borde; "linea" dibuja el
+ * gráfico y el ícono, y tiene contraste de 3:1 o más sobre su fondo. Solo el mostaza de claro
+ * los separa: el vivo se lee poco como línea sobre blanco.
+ * Sin verde (zona permitida) ni rojo puro (fuera de límite): el cereza es más profundo en claro
+ * y más rosado en oscuro para no confundirse con ese rojo. Además, "fuera de límite" se dibuja
+ * como triángulo, así se distingue por la forma y no solo por el color.
+ */
+interface ColorTarjeta {
+  fondo: string;
+  linea: string;
+}
+
+const tono = (fondo: string, linea = fondo): ColorTarjeta => ({ fondo, linea });
+
+// Orden: mostaza, azul, cereza, petróleo, ciruela, índigo
+const COLORES_PARAMETRO: ColorTarjeta[] = [
+  tono('#e0a800', '#b88a00'), tono('#1f6fbf'), tono('#8a1538'), tono('#00838a'), tono('#9c3f8f'), tono('#4b4fc4'),
+];
+const COLORES_PARAMETRO_OSCURO: ColorTarjeta[] = [
+  tono('#f0c419'), tono('#5aa9f5'), tono('#ff9ec4'), tono('#2fc9cf'), tono('#c58be6'), tono('#8f8ff7'),
+];
+const CLAVE_TEMA = 'reportes_tema';
+
+type Tema = 'claro' | 'oscuro';
+
 function haceDias(dias: number): string {
   const fecha = new Date();
   fecha.setDate(fecha.getDate() - dias);
@@ -57,6 +83,7 @@ export class ReporteComponent {
   readonly enTabla = signal<ReadonlySet<number>>(new Set());
   readonly exportando = signal<boolean>(false);
   readonly errorExcel = signal<string>('');
+  readonly tema = signal<Tema>(localStorage.getItem(CLAVE_TEMA) === 'oscuro' ? 'oscuro' : 'claro');
 
   readonly puntoActual = computed(() => {
     const puntos = this.datos()?.puntos ?? [];
@@ -193,6 +220,20 @@ export class ReporteComponent {
 
   tieneLimites(serie: SerieTendencia): boolean {
     return serie.mediciones.some(m => m.limite_inferior !== null || m.limite_superior !== null);
+  }
+
+  /**
+   * El color va por el orden de la tarjeta en el punto: así las tarjetas vecinas nunca repiten
+   * color (hasta 6 parámetros) y la paleta completa se ve.
+   */
+  colorDe(posicion: number): ColorTarjeta {
+    const colores = this.tema() === 'oscuro' ? COLORES_PARAMETRO_OSCURO : COLORES_PARAMETRO;
+    return colores[posicion % colores.length];
+  }
+
+  elegirTema(tema: Tema): void {
+    this.tema.set(tema);
+    localStorage.setItem(CLAVE_TEMA, tema);
   }
 
   rango(inferior: string | null, superior: string | null): string {

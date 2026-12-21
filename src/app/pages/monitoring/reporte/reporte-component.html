@@ -21,8 +21,8 @@
             <div class="info-box" role="note">
                 <mat-icon aria-hidden="true">info</mat-icon>
                 <p>
-                    Muestra cómo evolucionó cada parámetro en el periodo elegido. La línea punteada es el límite
-                    permitido y los puntos rojos, las mediciones que quedaron fuera. Pase el cursor o toque el gráfico
+                    Muestra cómo evolucionó cada parámetro en el periodo elegido. La franja verde es la zona
+                    permitida (entre los límites punteados) y los triángulos rojos, las mediciones que quedaron fuera. Pase el cursor o toque el gráfico
                     para ver cada valor; con «Ver tabla» tiene los mismos datos en una tabla y con «Exportar a Excel»
                     los descarga con sus gráficos.
                 </p>
@@ -105,15 +105,23 @@
                 } @else if (!datos()) {
                     <div class="state-box"><mat-spinner diameter="36" /></div>
                 } @else if (puntoActual(); as p) {
-                    <p class="period-label">
-                        {{ p.nombre_etapa }} · {{ p.nombre_punto_muestreo }} ·
-                        del {{ datos()!.desde | date: 'dd/MM/yyyy' }} al {{ datos()!.hasta | date: 'dd/MM/yyyy' }}
-                    </p>
-                    <div class="cards" [class.refreshing]="cargando()" [attr.aria-busy]="cargando()">
+                    <div class="cards-bar">
+                        <p class="period-label">
+                            {{ p.nombre_etapa }} · {{ p.nombre_punto_muestreo }} ·
+                            del {{ datos()!.desde | date: 'dd/MM/yyyy' }} al {{ datos()!.hasta | date: 'dd/MM/yyyy' }}
+                        </p>
+                        <mat-button-toggle-group class="theme-toggle" aria-label="Fondo de los gráficos" hideSingleSelectionIndicator
+                            [value]="tema()" (change)="elegirTema($event.value)">
+                            <mat-button-toggle value="claro"><mat-icon>light_mode</mat-icon> Claro</mat-button-toggle>
+                            <mat-button-toggle value="oscuro"><mat-icon>dark_mode</mat-icon> Oscuro</mat-button-toggle>
+                        </mat-button-toggle-group>
+                    </div>
+                    <div class="cards" [class.oscuro]="tema() === 'oscuro'" [class.refreshing]="cargando()" [attr.aria-busy]="cargando()">
                         @for (serie of p.parametros; track serie.id_parametro) {
-                            <article class="card">
+                            <article class="card" [style.--acento]="colorDe($index).fondo" [style.--acento-linea]="colorDe($index).linea">
                                 <header class="card-header">
-                                    <div>
+                                    <span class="card-icon" aria-hidden="true"><mat-icon>science</mat-icon></span>
+                                    <div class="card-title">
                                         <h3>{{ serie.nombre_parametro }} <span class="unit">({{ serie.unidad }})</span></h3>
                                         <small>
                                             @if (serie.limite) {
@@ -123,70 +131,78 @@
                                             }
                                         </small>
                                     </div>
-                                    @if (serie.mediciones.length) {
-                                        <button type="button" class="link-button" (click)="alternarTabla(serie)"
-                                            [attr.aria-pressed]="enTabla().has(serie.id_parametro)">
-                                            {{ enTabla().has(serie.id_parametro) ? 'Ver gráfico' : 'Ver tabla' }}
-                                        </button>
+                                    @if (serie.resumen; as r) {
+                                        <div class="headline">
+                                            <span class="headline-label">Último</span>
+                                            <span class="headline-value">{{ r.ultimo }} <span class="unit">{{ serie.unidad }}</span></span>
+                                            @if (r.ultimo_fuera_de_rango) {
+                                                <span class="out-chip"><mat-icon aria-hidden="true">warning</mat-icon>Fuera de límite</span>
+                                            }
+                                        </div>
                                     }
                                 </header>
 
                                 @if (serie.resumen; as r) {
                                     <dl class="stats">
-                                        <div class="stat-main">
-                                            <dt>Último</dt>
-                                            <dd>
-                                                {{ r.ultimo }} <span class="unit">{{ serie.unidad }}</span>
-                                                @if (r.ultimo_fuera_de_rango) {
-                                                    <span class="out-chip"><mat-icon aria-hidden="true">warning</mat-icon>Fuera de límite</span>
-                                                }
-                                            </dd>
-                                        </div>
                                         <div><dt>Mínimo</dt><dd>{{ r.minimo }}</dd></div>
                                         <div><dt>Máximo</dt><dd>{{ r.maximo }}</dd></div>
                                         <div><dt>Promedio</dt><dd>{{ r.promedio }}</dd></div>
                                         <div><dt>Fuera de límite</dt><dd>{{ r.fuera_de_rango }} de {{ r.cantidad }}</dd></div>
                                     </dl>
 
-                                    @if (enTabla().has(serie.id_parametro)) {
-                                        <div class="table-wrap">
-                                            <table>
-                                                <caption class="sr-only">Mediciones de {{ serie.nombre_parametro }}</caption>
-                                                <thead>
-                                                    <tr><th scope="col">Fecha</th><th scope="col">Horario</th><th scope="col" class="num">Valor</th><th scope="col">Límite</th><th scope="col">Estado</th></tr>
-                                                </thead>
-                                                <tbody>
-                                                    @for (m of serie.mediciones; track m.id_monitoreo) {
-                                                        <tr>
-                                                            <td>{{ m.fecha | date: 'dd/MM/yyyy' }}</td>
-                                                            <td>{{ m.nombre_horario }} {{ m.hora }}</td>
-                                                            <td class="num">{{ m.valor }}</td>
-                                                            <td>{{ rango(m.limite_inferior, m.limite_superior) }}</td>
-                                                            <td>
-                                                                @if (m.fuera_de_rango) {
-                                                                    <span class="out-chip"><mat-icon aria-hidden="true">warning</mat-icon>Fuera de límite</span>
-                                                                } @else {
-                                                                    Dentro
-                                                                }
-                                                            </td>
-                                                        </tr>
+                                    <div class="panel">
+                                        <div class="panel-top">
+                                            @if (!enTabla().has(serie.id_parametro)) {
+                                                <ul class="legend" aria-hidden="true">
+                                                    <li><span class="key-line"></span>Medición</li>
+                                                    @if (r.fuera_de_rango) {
+                                                        <li><span class="key-dot"></span>Fuera de límite</li>
                                                     }
-                                                </tbody>
-                                            </table>
+                                                    @if (tieneLimites(serie)) {
+                                                        <li><span class="key-zone"></span>Zona permitida</li>
+                                                    }
+                                                </ul>
+                                            } @else {
+                                                <span></span>
+                                            }
+                                            <button type="button" class="link-button" (click)="alternarTabla(serie)"
+                                                [attr.aria-pressed]="enTabla().has(serie.id_parametro)">
+                                                <mat-icon aria-hidden="true">{{ enTabla().has(serie.id_parametro) ? 'show_chart' : 'table_rows' }}</mat-icon>
+                                                {{ enTabla().has(serie.id_parametro) ? 'Ver gráfico' : 'Ver tabla' }}
+                                            </button>
                                         </div>
-                                    } @else {
-                                        <ul class="legend" aria-hidden="true">
-                                            <li><span class="key-line"></span>Medición</li>
-                                            @if (r.fuera_de_rango) {
-                                                <li><span class="key-dot"></span>Fuera de límite</li>
-                                            }
-                                            @if (tieneLimites(serie)) {
-                                                <li><span class="key-dash"></span>Límite permitido</li>
-                                            }
-                                        </ul>
-                                        <app-trend-chart [mediciones]="serie.mediciones" [unidad]="serie.unidad"
-                                            [nombre]="serie.nombre_parametro" [desde]="datos()!.desde" [hasta]="datos()!.hasta" />
-                                    }
+
+                                        @if (enTabla().has(serie.id_parametro)) {
+                                            <div class="table-wrap">
+                                                <table>
+                                                    <caption class="sr-only">Mediciones de {{ serie.nombre_parametro }}</caption>
+                                                    <thead>
+                                                        <tr><th scope="col">Fecha</th><th scope="col">Horario</th><th scope="col" class="num">Valor</th><th scope="col">Límite</th><th scope="col">Estado</th></tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @for (m of serie.mediciones; track m.id_monitoreo) {
+                                                            <tr>
+                                                                <td>{{ m.fecha | date: 'dd/MM/yyyy' }}</td>
+                                                                <td>{{ m.nombre_horario }} {{ m.hora }}</td>
+                                                                <td class="num">{{ m.valor }}</td>
+                                                                <td>{{ rango(m.limite_inferior, m.limite_superior) }}</td>
+                                                                <td>
+                                                                    @if (m.fuera_de_rango) {
+                                                                        <span class="out-chip"><mat-icon aria-hidden="true">warning</mat-icon>Fuera de límite</span>
+                                                                    } @else {
+                                                                        Dentro
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        } @else {
+                                            <app-trend-chart [mediciones]="serie.mediciones" [unidad]="serie.unidad"
+                                                [nombre]="serie.nombre_parametro" [desde]="datos()!.desde" [hasta]="datos()!.hasta" />
+                                        }
+                                    </div>
                                 } @else {
                                     <p class="empty">Sin mediciones en este periodo.</p>
                                 }
