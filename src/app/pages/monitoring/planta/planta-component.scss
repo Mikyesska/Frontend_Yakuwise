@@ -38,3 +38,12 @@ th.mat-column-estado {
     vertical-align: middle;
     color: hsl(206, 87%, 45%);
 }
+
+// Lápiz centrado con el botón de flujo
+.btn-edit {
+    vertical-align: middle;
+
+    .icon-edit {
+        display: block;
+    }
+}
